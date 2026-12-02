@@ -1,0 +1,31 @@
+{
+    "invoice_id": "",
+    "customer": "PAK CAHYO",
+    "invoice_date": "21 JULI 2026",
+    "items": [
+        {
+            "keterangan": "AVANZA, 20 JULI 2026, APT SAMKOT (DROP ONLY)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 250.000",
+            "total": "Rp 250.000"
+        },
+        {
+            "keterangan": "AVANZA, 21 JULI 2026, SMD AREA (LEPAS KUNCJ)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 400.000",
+            "total": "Rp 400.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 650.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_07.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 37.5489,
+        "parse_ms": 0.5,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: PAK CAHYO\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. AVANZA | 1 UNIT | Rp 250.000 | Rp 250.000\n20 JULI 2026\nAPT SAMKOT (DROP ONLY)\n2. AVANZA | 21 JULI 2026 | 1 UNIT | Rp 400.000 | Rp 400.000\nSMD AREA (LEPAS KUNCJ)\nGRAND TOTAL\nRp 650.000\nSAMARINDA, 21 JULI 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GANG LANGGAR NO 60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

@@ -1,0 +1,31 @@
+{
+    "invoice_id": "",
+    "customer": "BU CHIKA",
+    "invoice_date": "17 JULI 2026",
+    "items": [
+        {
+            "keterangan": "AVANZA, 16 JULI 2026, STAY FUGO (CANCELATION FEE)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 100.000",
+            "total": "Rp 100.000"
+        },
+        {
+            "keterangan": "AVANZA, 17 JULI 2026, SMD - BPP (DROP ONLY)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 600.000",
+            "total": "Rp 600.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 700.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_05.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 39.6989,
+        "parse_ms": 0.5,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: BU CHIKA\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. AVANZA | 1 UNIT | Rp 100.000 | Rp 100.000\n16 JULI 2026\nSTAY FUGO (CANCELATION FEE)\n2. AVANZA | 17 JULI 2026 | 1 UNIT | Rp 600.000 | Rp 600.000\nSMD - BPP (DROP ONLY)\nGRAND TOTAL\nNOTES: HARGA SUDAH TERMASUK MOBIL, | Rp 700.000\nBBM, & DRIVER\nSAMARINDA, 17 JULI 2026\nNama Rekening: Berliano Yusuf K.\nNo.Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GANG LANGGAR NO 60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

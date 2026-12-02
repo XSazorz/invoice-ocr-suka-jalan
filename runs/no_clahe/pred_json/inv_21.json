@@ -1,0 +1,41 @@
+{
+    "invoice_id": "",
+    "customer": "IBU LOLA",
+    "invoice_date": "21 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 19 - 21 SEPT 2026 (3 DAYS), SMD - TGR AREA (DEDICÁTED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.000.000",
+            "total": "Rp 3.000.000"
+        },
+        {
+            "keterangan": "INNOVA, 20 SEPT 2026, SMD - TGR AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.000.000",
+            "total": "Rp 1.000.000"
+        },
+        {
+            "keterangan": "REFRESHMENT",
+            "jml": "",
+            "harga_per_unit": "",
+            "total": "Rp 362.220"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 4.362.220",
+    "sisa": "",
+    "_peringatan": [
+        "Item 3: jml kosong.",
+        "Item 3: harga_per_unit kosong (hanya satu harga terbaca)."
+    ],
+    "_meta": {
+        "filename": "inv_21.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 37.67,
+        "parse_ms": 0.0,
+        "warning_count": 2
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: IBU LOLA\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. INNOVA | 19 - 21 SEPT 2026 (3 DAYS) | 1 UNIT | Rp 1.000.000 | Rp 3.000.000\nSMD - TGR AREA (DEDICÁTED)\n2. INNOVA | 1 UNIT | Rp 1.000.000 | Rp 1.000.000\n20 SEPT 2026\nSMD - TGR AREA (DEDICATED)\n3. REFRESHMENT | Rp 362.220\nGRAND TOTAL\nNOTES:\nHARGA SUDAH TERMASUK MOBIL | Rp 4.362.220\nDRIVER, BBM, DAN TOL\nSAMARINDA, 21 SEPTEMBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO. 60 - SAMARINDA,\nKALIMANTAN TIMUR"
+}

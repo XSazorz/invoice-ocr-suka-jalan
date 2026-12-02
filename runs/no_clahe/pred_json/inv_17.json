@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "PAK FADHIL",
+    "invoice_date": "12 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA ZENIX, SEWA LEPAS KUNCI, 12 - 17 SEPTEMBER 2026 (5 HARI)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 3.500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 3.500.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_17.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 40.785,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: PAK FADHIL\nDI TEMPAT\nKETERANGAN | JML | HARGA SATUAN | TOTAL\nUNIT\n1. INNOVA ZENIX | SEWA LEPAS KUNCI | 1 UNIT | Rp 700.000 | Rp 3.500.000\n12 - 17 SEPTEMBER 2026 (5 HARI)\nSYARAT & KETENTUAN:\n1. Pemakaian mobil meliputi area:\nSamarinda & Balikpapan\nSelebihnya akan dikenakan biaya\ntambahan.\n2. Kerusakan seperti: Ban\nbenjol/robek, lecet/rusak akibat\nbenturan; ditanggung oleh\npenyewa.\n3. Penyewa wajib mengembalikan\nmobil dalam keadaan baik/seperti\nsaat pertama diambil.\nGRAND TOTAL\nRp 3.500.000\nSAMARINDA, 12 SEPTEMBER 2026\nNama Rekening: Berliano Yusuf K. | SUKK\nNo. Rekening: BCA 0270957811\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO.60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

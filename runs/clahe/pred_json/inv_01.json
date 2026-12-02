@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "DLUX HANGOUT",
+    "invoice_date": "30 JUNI 2026",
+    "items": [
+        {
+            "keterangan": "AVANZA, 29 - 30 JUNI 2026 (2 DAYS), BPP - SMD AREA - APT, (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.500.000",
+            "total": "Rp 1.500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 1.500.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_01.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 37.3231,
+        "parse_ms": 5.02,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: DLUX HANGOUT\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. AVANZA | 1 UNIT | Rp 1.500.000 | Rp 1.500.000\n29 - 30 JUNI 2026 (2 DAYS)\nBPP - SMD AREA - APT\n(DEDICATED)\nGRAND TOTAL\nNOTES: HARGA SUDAH TERMASUK MOBIL, | Rp 1.500.000\nBBM, TOL, & DRIVER\nSAMARINDA, 30 JUNI 2026\nNama Rekening: Berliano Yusuf K.\nNo.Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}

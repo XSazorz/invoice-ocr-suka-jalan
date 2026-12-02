@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice OCR & Analisis Pola Rute — CV. Suka Jalan Indonesia</title>
+  <!-- Aset dimuat LOKAL (tanpa CDN) agar website tetap jalan saat tidak ada internet -->
+  <script src="/static/vendor/tailwind-3.4.17.js"></script>
+  <script src="/static/vendor/chart-4.4.3.umd.min.js"></script>
+  <style>
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body * { visibility: hidden !important; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
+      #invoice-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 210mm !important;
+        max-width: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-[#0C1014] antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-72 bg-[#0C1014] text-white flex-shrink-0 flex flex-col border-r border-white/10">
+      <div class="p-5 border-b border-white/10 flex items-center gap-3.5">
+        <img src="/api/logo" alt="Logo CV. Suka Jalan Indonesia"
+          class="w-12 h-12 rounded-xl object-cover bg-white p-0.5 border border-[#FFA50A]/60 flex-shrink-0" />
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-snug text-white truncate">OCR &amp; Pola Rute</h1>
+          <p class="text-xs text-white/65 truncate">CV. Suka Jalan Indonesia</p>
+        </div>
+      </div>
+
+      <nav class="p-4 space-y-6 flex-1 overflow-y-auto">
+        <div>
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50 mb-2">
+            Pengolahan Data
+          </p>
+          <div class="space-y-1">
+            <button onclick="switchTab('understanding')" id="nav-understanding"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-between bg-[#FFA50A] text-[#0C1014]">
+              <span>1. Data Understanding</span>
+            </button>
+            <button onclick="switchTab('ocr')" id="nav-ocr"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>2. Preprocessing &amp; OCR</span>
+            </button>
+            <button onclick="switchTab('evaluation')" id="nav-evaluation"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>3. Evaluasi Model OCR</span>
+            </button>
+            <button onclick="switchTab('normalization')" id="nav-normalization"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>4. Normalisasi Pola Rute</span>
+            </button>
+            <button onclick="switchTab('eda')" id="nav-eda"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>5. Exploratory Data Analysis</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50 mb-2">
+            Dashboard &amp; Panduan
+          </p>
+          <div class="space-y-1">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>6. Dashboard Pola Rute</span>
+            </button>
+            <button onclick="switchTab('create-invoice')" id="nav-create-invoice"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>7. Buat Invoice</span>
+            </button>
+            <button onclick="switchTab('guide')" id="nav-guide"
+              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+              <span>8. Panduan &amp; Format</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5 md:p-8 overflow-y-auto bg-[#F8F9FA]">
+      <!-- TAB 1: DATA UNDERSTANDING -->
+      <section id="tab-understanding" class="tab-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-[#0C1014]">1. Data Understanding</h2>
+            <p class="text-sm text-[#0C1014]/65">Gambaran umum dataset invoice CV. Suka Jalan Indonesia dan pratinjau dokumen mentah.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="overview-cards">
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Dokumen Invoice</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="ov-docs">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Baris Item</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="ov-items">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Akurasi Row All Match (CLAHE)</div>
+            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="ov-acc">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Nilai Item</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="ov-rev">-</div>
+          </div>
+        </div>
+
+        <!-- Upload Invoice Baru -->
+        <div class="bg-white p-5 rounded-xl border-2 border-[#FFA50A]/60 shadow-sm space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-[#0C1014]">Tambah &amp; Proses Invoice Baru (OCR Otomatis)</h3>
+              <p class="text-xs text-[#0C1014]/65 mt-0.5">Unggah gambar nota (.jpg/.jpeg/.png) untuk langsung dijalankan CLAHE + PaddleOCR + Normalisasi Pola Rute.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="upload-invoice-input" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp"
+                class="text-xs text-[#0C1014]/75 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0C1014] file:text-white hover:file:bg-[#0C1014]/85" />
+              <button id="btn-upload-invoice" onclick="uploadNewInvoice()"
+                class="px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] disabled:opacity-50 transition">
+                Upload &amp; Proses OCR
+              </button>
+            </div>
+          </div>
+          <div id="upload-status" class="hidden text-xs px-3 py-2 rounded-lg"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div>
+              <h3 class="font-semibold text-slate-900">Daftar Dokumen Invoice</h3>
+              <span class="text-xs text-slate-500">Klik baris untuk melihat proses Preprocessing &amp; OCR</span>
+            </div>
+            <input id="doc-search-input" type="search" oninput="renderDocumentsTable()"
+              placeholder="Cari file, pelanggan, tanggal..."
+              class="w-full sm:w-64 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+          </div>
+          <div class="overflow-x-auto max-h-[460px]">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="text-left px-4 py-3 font-semibold">File</th>
+                  <th class="text-left px-4 py-3 font-semibold">Pelanggan</th>
+                  <th class="text-left px-4 py-3 font-semibold">Tanggal</th>
+                  <th class="text-right px-4 py-3 font-semibold">Jumlah Item</th>
+                  <th class="text-right px-4 py-3 font-semibold">Grand Total</th>
+                  <th class="text-right px-4 py-3 font-semibold">Waktu OCR</th>
+                  <th class="text-center px-4 py-3 font-semibold">Peringatan</th>
+                  <th class="text-center px-4 py-3 font-semibold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="doc-list-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PREPROCESSING & OCR -->
+      <section id="tab-ocr" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">2. Preprocessing (CLAHE) &amp; Ekstraksi OCR</h2>
+            <p class="text-sm text-slate-600">Visualisasi citra asli vs CLAHE, teks mentah PaddleOCR, dan hasil parsing JSON terstruktur.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="ocr-doc-select" class="text-sm font-medium text-slate-700">Pilih Invoice:</label>
+            <select id="ocr-doc-select" onchange="loadDocumentDetail(this.value)"
+              class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFA50A]"></select>
+          </div>
+        </div>
+
+        <div id="clahe-note" class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-xs px-4 py-2.5 rounded-lg">
+          Server web ini tidak dapat memuat OpenCV (<code>cv2</code>), sehingga pratinjau kanan menampilkan gambar sumber yang sama.
+          <div class="mt-1 text-[11px] text-amber-900/80">Python server: <code id="clahe-note-python">-</code> &middot; Penyebab: <code id="clahe-note-error">-</code></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <div class="text-sm font-semibold text-slate-800 mb-3">Citra Asli (Original)</div>
+            <div class="bg-slate-100 rounded-lg p-2 flex justify-center">
+              <img id="img-original" src="" alt="Original Invoice" class="max-h-[420px] object-contain rounded" />
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <div class="text-sm font-semibold text-slate-800 mb-3">Hasil Preprocessing CLAHE (Grayscale + Adaptive Contrast)</div>
+            <div class="bg-slate-100 rounded-lg p-2 flex justify-center">
+              <img id="img-clahe" src="" alt="CLAHE Invoice" class="max-h-[420px] object-contain rounded" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <div class="text-sm font-semibold text-slate-800 mb-2">Raw Text Hasil PaddleOCR &amp; Row Clustering</div>
+            <pre id="ocr-raw-text" class="bg-slate-900 text-slate-100 text-xs p-4 rounded-lg overflow-auto max-h-80 whitespace-pre-wrap"></pre>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="text-sm font-semibold text-slate-800">Hasil Parsing Terstruktur &amp; Validasi</div>
+            <div id="ocr-warnings-box" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 rounded-lg"></div>
+            <pre id="ocr-parsed-json" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-4 rounded-lg overflow-auto max-h-72 whitespace-pre-wrap"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EVALUASI MODEL OCR -->
+      <section id="tab-evaluation" class="tab-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">3. Evaluasi Akurasi Model OCR (CLAHE vs Non-CLAHE)</h2>
+          <p class="text-sm text-slate-600">Komparasi performa ekstraksi terhadap Ground Truth Excel per atribut dan daftar kasus mismatch.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Grafik Perbandingan Akurasi (%)</h3>
+            <div class="h-80">
+              <canvas id="evalChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Ringkasan per Field</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="text-left px-2.5 py-2 font-semibold">Field</th>
+                    <th class="text-right px-2.5 py-2 font-semibold">CLAHE</th>
+                    <th class="text-right px-2.5 py-2 font-semibold">No-CLAHE</th>
+                    <th class="text-right px-2.5 py-2 font-semibold">Delta</th>
+                  </tr>
+                </thead>
+                <tbody id="eval-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <h3 class="font-semibold text-slate-900" id="mismatch-title">Daftar Kasus Mismatch (Mode CLAHE)</h3>
+              <span id="mismatch-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleMismatchMode('clahe')" id="btn-mm-clahe"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FFA50A] text-[#0C1014] transition">
+                Mode CLAHE
+              </button>
+              <button onclick="toggleMismatchMode('no_clahe')" id="btn-mm-no-clahe"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Tanpa CLAHE
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="text-left px-4 py-3 font-semibold">Dokumen</th>
+                  <th class="text-left px-4 py-3 font-semibold">Item</th>
+                  <th class="text-left px-4 py-3 font-semibold">Field Tidak Cocok (GT vs Prediksi)</th>
+                  <th class="text-left px-4 py-3 font-semibold">Catatan Evaluasi</th>
+                </tr>
+              </thead>
+              <tbody id="mismatch-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: NORMALISASI POLA RUTE -->
+      <section id="tab-normalization" class="tab-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">4. Normalisasi Atribut Pola Rute</h2>
+            <p class="text-sm text-slate-600">Transformasi teks keterangan bebas menjadi atribut terstruktur serta pemisahan antrean review.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="norm-search-input" type="search" oninput="applyNormFilter()"
+              placeholder="Cari file, keterangan, armada, rute..."
+              class="w-full sm:w-56 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            <button onclick="toggleNormView('all')" id="btn-norm-all"
+              class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white">Semua Baris</button>
+            <button onclick="toggleNormView('review')" id="btn-norm-review"
+              class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200">Antrean Review</button>
+            <button onclick="openDictModal()"
+              class="px-3 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
+              Kelola Kamus
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[540px]">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="text-left px-3 py-3 font-semibold">File</th>
+                  <th class="text-left px-3 py-3 font-semibold">Keterangan Asli (OCR)</th>
+                  <th class="text-left px-3 py-3 font-semibold">Armada</th>
+                  <th class="text-left px-3 py-3 font-semibold">Koridor Rute</th>
+                  <th class="text-left px-3 py-3 font-semibold">Kategori</th>
+                  <th class="text-left px-3 py-3 font-semibold">Layanan</th>
+                  <th class="text-right px-3 py-3 font-semibold">Durasi</th>
+                  <th class="text-right px-3 py-3 font-semibold">Unit</th>
+                  <th class="text-left px-3 py-3 font-semibold">Status Review</th>
+                  <th class="text-center px-3 py-3 font-semibold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="norm-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EXPLORATORY DATA ANALYSIS (EDA) -->
+      <section id="tab-eda" class="tab-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-[#0C1014]">5. Exploratory Data Analysis (EDA)</h2>
+            <p class="text-sm text-[#0C1014]/65">Profil kualitas data, sebaran durasi &amp; jumlah item per nota, serta statistik deskriptif hasil ekstraksi sebelum masuk Dashboard bisnis.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/api/download/eda_report.xlsx"
+              class="px-4 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
+              Unduh Laporan EDA (Excel .xlsx)
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Profil Data EDA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Proporsi Item Perjalanan</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="eda-transport-pct">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eda-transport-sub">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Kelengkapan Tanggal &amp; Layanan</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="eda-date-pct">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eda-service-sub">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Rata-rata Nilai Item Perjalanan</div>
+            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="eda-mean-total">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eda-median-sub">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Kesiapan Data (Bebas Review)</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="eda-ready-pct">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eda-review-sub">-</div>
+          </div>
+        </div>
+
+        <!-- 4 Grafik Eksplorasi -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Distribusi Jumlah Item per Nota</h3>
+            <div class="h-64"><canvas id="edaItemsDocChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Komposisi Status Kualitas Data</h3>
+            <div class="h-64"><canvas id="edaStatusChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Distribusi Durasi Sewa (Hari)</h3>
+            <div class="h-64"><canvas id="edaDurationChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Rata-rata vs Tarif Maksimum per Kategori Rute (Juta Rp)</h3>
+            <div class="h-64"><canvas id="edaTariffChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Tabel Statistik Deskriptif -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="font-semibold text-slate-900">Statistik Deskriptif Variabel Numerik</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Ringkasan jumlah data, rata-rata, median, nilai minimum, dan nilai maksimum dari data hasil ekstraksi.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="text-left px-4 py-3 font-semibold">Variabel</th>
+                  <th class="text-right px-4 py-3 font-semibold">Jumlah Data</th>
+                  <th class="text-right px-4 py-3 font-semibold">Rata-rata</th>
+                  <th class="text-right px-4 py-3 font-semibold">Median</th>
+                  <th class="text-right px-4 py-3 font-semibold">Minimum</th>
+                  <th class="text-right px-4 py-3 font-semibold">Maksimum</th>
+                </tr>
+              </thead>
+              <tbody id="eda-stats-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: DASHBOARD POLA RUTE (MITRA) -->
+      <section id="tab-dashboard" class="tab-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">6. Dashboard Analisis Pola Rute &amp; Armada</h2>
+            <p class="text-sm text-slate-600">Ringkasan eksekutif operasional transportasi CV. Suka Jalan Indonesia.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/api/download/normalized_items.csv" class="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">Unduh Data Normalisasi (CSV)</a>
+            <a href="/api/download/summary_rute.csv" class="px-3 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">Unduh Rekap Rute (CSV)</a>
+            <a href="/api/download/review_queue.csv" class="px-3 py-2 text-xs font-semibold rounded-lg bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">Unduh Antrean Review (CSV)</a>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
+            <select id="filter-bulan" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="ALL">Semua Bulan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Rute</label>
+            <select id="filter-kategori" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Armada</label>
+            <select id="filter-armada" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="ALL">Semua Armada</option>
+            </select>
+          </div>
+          <div>
+            <button onclick="resetFilters()" class="w-full px-3 py-2 text-sm font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+              Reset Filter
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Invoice Aktif</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="kpi-inv">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Item Perjalanan</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="kpi-items">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Unit Disewa</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="kpi-units">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Pendapatan Perjalanan</div>
+            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="kpi-rev">-</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Top Koridor Rute (Frekuensi vs Omset)</h3>
+            <div class="h-72"><canvas id="routeChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Kontribusi Pendapatan per Armada</h3>
+            <div class="h-72"><canvas id="armadaChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Distribusi Jenis Layanan</h3>
+            <div class="h-72"><canvas id="serviceChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Tren Pendapatan Bulanan</h3>
+            <div class="h-72"><canvas id="monthChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Matrix Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="font-semibold text-slate-900">Matriks Frekuensi: Armada &times; Kategori Rute</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead id="matrix-head" class="bg-slate-50 text-slate-600"></thead>
+              <tbody id="matrix-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Daftar Invoice / Item Terfilter -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-slate-900">Daftar Invoice &amp; Item Terfilter</h3>
+              <p class="text-xs text-slate-500">Menampilkan baris perjalanan yang sesuai dengan Filter Bulan, Kategori Rute, dan Armada di atas. Klik baris untuk buka detail dokumen.</p>
+            </div>
+            <span id="dash-filtered-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#FFA50A]/20 text-[#0C1014] whitespace-nowrap">0 item</span>
+          </div>
+          <div class="overflow-x-auto max-h-[420px]">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="text-left px-3 py-3 font-semibold">File</th>
+                  <th class="text-left px-3 py-3 font-semibold">Bulan</th>
+                  <th class="text-left px-3 py-3 font-semibold">Pelanggan</th>
+                  <th class="text-left px-3 py-3 font-semibold">Armada</th>
+                  <th class="text-left px-3 py-3 font-semibold">Koridor Rute</th>
+                  <th class="text-left px-3 py-3 font-semibold">Kategori</th>
+                  <th class="text-left px-3 py-3 font-semibold">Layanan</th>
+                  <th class="text-right px-3 py-3 font-semibold">Unit</th>
+                  <th class="text-right px-3 py-3 font-semibold">Total</th>
+                </tr>
+              </thead>
+              <tbody id="dash-filtered-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: PANDUAN & FORMAT -->
+      <section id="tab-guide" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-[#0C1014]">8. Panduan Penggunaan &amp; Standar Format</h2>
+            <p class="text-sm text-[#0C1014]/65">Tata cara penambahan invoice, pengeditan antrean review, serta standar penulisan format rute, armada, dan layanan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('understanding')"
+              class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
+              Ke Upload Invoice
+            </button>
+            <button onclick="switchTab('normalization')"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
+              Ke Antrean Review
+            </button>
+            <button onclick="openDictModal()"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">
+              Kelola Kamus
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Alur Kerja -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Panduan 1: Tambah Invoice -->
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#FFA50A] shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-[#0C1014]">A. Tata Cara Menambah Invoice Baru</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFA50A]/15 text-[#0C1014]">Tab 1</span>
+            </div>
+            <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700 leading-relaxed">
+              <li>Buka tab <strong>1. Data Understanding</strong>, lalu cari kotak <em>Tambah &amp; Proses Invoice Baru</em>.</li>
+              <li>Pilih file gambar invoice (format didukung: <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.bmp</code>, <code>.tif</code>, <code>.webp</code>, maks. 15 MB).</li>
+              <li>Klik tombol <strong>Upload &amp; Proses OCR</strong> dan tunggu proses selesai (&plusmn;40 detik per gambar).</li>
+              <li>Sistem otomatis menjalankan <strong>CLAHE &rarr; PaddleOCR &rarr; Parsing &rarr; Normalisasi Pola Rute</strong> dan memperbarui grafik di Dashboard.</li>
+            </ol>
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
+              <strong>Tips foto agar OCR akurat:</strong> Pastikan gambar tegak (tidak miring), pencahayaan merata, tidak buram, dan seluruh tabel item serta grand total terlihat utuh.
+            </div>
+          </div>
+
+          <!-- Panduan 2: Edit & Verifikasi -->
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#0C1014] shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-[#0C1014]">B. Tata Cara Edit &amp; Verifikasi Data</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Tab 4</span>
+            </div>
+            <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700 leading-relaxed">
+              <li>Buka tab <strong>4. Normalisasi Pola Rute</strong>, lalu pilih filter <strong>Antrean Review</strong> untuk melihat baris yang butuh pengecekan.</li>
+              <li>Klik tombol <strong>Edit</strong> pada baris yang ingin diperbaiki.</li>
+              <li>Sesuaikan field <em>Bulan</em>, <em>Armada</em>, <em>Koridor Rute</em>, <em>Kategori Rute</em>, <em>Jenis Layanan</em>, <em>Durasi</em>, atau <em>Unit</em> mengacu pada standar di bawah.</li>
+              <li>Pastikan centang <strong>Item Perjalanan</strong> aktif jika item termasuk perjalanan sewa, lalu hilangkan centang <strong>Masih Perlu Review</strong> bila sudah benar.</li>
+              <li>Klik <strong>Simpan &amp; Tandai Terverifikasi</strong>. Rekap dan Dashboard otomatis diperbarui.</li>
+            </ol>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700">
+              <strong>Penyimpanan aman:</strong> Koreksi manual disimpan di <code>runs/clahe/review_overrides.csv</code> dan tetap diterapkan ulang setiap kali <code>analyze_routes.py</code> dijalankan (selama teks keterangan OCR tidak berubah).
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan 3: Standar Format Rute -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="font-bold text-[#0C1014]">C. Standar Format Penulisan Rute &amp; Kategori</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Gunakan format berikut saat mengedit <strong>Koridor Rute</strong> dan <strong>Kategori Rute</strong> agar hasil rekap konsisten.</p>
+          </div>
+          <div class="p-5 space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <div class="font-bold text-slate-800">Aturan Penulisan Koridor Rute</div>
+                <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                  <li>Gunakan <strong>HURUF KAPITAL</strong> seluruhnya.</li>
+                  <li>Untuk rute searah / berurutan, pisahkan titik dengan spasi-strip-spasi (<code> - </code>), contoh: <code>SAMARINDA - BONTANG</code> atau <code>BANDARA - SAMARINDA</code>.</li>
+                  <li>Untuk koridor bolak-balik utama, gunakan <code>&lt;-&gt;</code>, contoh: <code>SAMARINDA &lt;-&gt; BALIKPAPAN</code> atau <code>BALIKPAPAN &lt;-&gt; SAMBOJA</code>.</li>
+                  <li>Untuk pemakaian dalam kota, tambahkan kata <code>AREA</code>, contoh: <code>SAMARINDA AREA</code> atau <code>BALIKPAPAN AREA</code>.</li>
+                </ul>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <div class="font-bold text-slate-800">Singkatan Lokasi yang Dikenali Otomatis oleh Sistem</div>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-slate-700">
+                  <div><code>SMD</code> &rarr; SAMARINDA</div>
+                  <div><code>BPP</code> &rarr; BALIKPAPAN</div>
+                  <div><code>SMD AREA</code> &rarr; SAMARINDA AREA</div>
+                  <div><code>BPP AREA</code> &rarr; BALIKPAPAN AREA</div>
+                  <div><code>SAMKOT</code> &rarr; SAMARINDA KOTA</div>
+                  <div><code>APT</code> &rarr; BANDARA</div>
+                  <div><code>SGT</code> &rarr; SANGATTA</div>
+                  <div><code>TGR</code> &rarr; TENGGARONG</div>
+                  <div><code>KUBAR</code> &rarr; KUTAI BARAT</div>
+                  <div><code>TJ. BATU</code> &rarr; TANJUNG BATU</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-50 text-slate-700">
+                  <tr>
+                    <th class="text-left px-3.5 py-2.5 font-semibold">Kategori Rute</th>
+                    <th class="text-left px-3.5 py-2.5 font-semibold">Contoh Koridor Rute</th>
+                    <th class="text-left px-3.5 py-2.5 font-semibold">Kapan Digunakan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">ANTAR KOTA (SMD-BPP)</td>
+                    <td class="px-3.5 py-2"><code>SAMARINDA &lt;-&gt; BALIKPAPAN</code></td>
+                    <td class="px-3.5 py-2">Perjalanan antara Samarinda dan Balikpapan.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">DALAM KOTA / AREA</td>
+                    <td class="px-3.5 py-2"><code>SAMARINDA AREA</code>, <code>BALIKPAPAN AREA</code></td>
+                    <td class="px-3.5 py-2">Pemakaian kendaraan di dalam area satu kota.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">BANDARA (APT)</td>
+                    <td class="px-3.5 py-2"><code>BANDARA - SAMARINDA</code>, <code>BANDARA (APT)</code></td>
+                    <td class="px-3.5 py-2">Antar/jemput bandara (APT).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">LUAR KOTA</td>
+                    <td class="px-3.5 py-2"><code>BALIKPAPAN &lt;-&gt; SAMBOJA</code>, <code>SAMARINDA - BONTANG</code>, <code>BALIKPAPAN - IKN</code></td>
+                    <td class="px-3.5 py-2">Tujuan luar kota: Samboja, Bontang, Berau, Tanjung Batu, Sangatta, Kutai Barat, Tenggarong, IKN, dll.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">LEPAS KUNCI (TANPA RUTE)</td>
+                    <td class="px-3.5 py-2"><code>LEPAS KUNCI (TANPA RUTE)</code></td>
+                    <td class="px-3.5 py-2">Sewa lepas kunci tanpa keterangan rute tujuan.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2 font-semibold text-[#0C1014]">NON-PERJALANAN</td>
+                    <td class="px-3.5 py-2"><code>NON-PERJALANAN</code></td>
+                    <td class="px-3.5 py-2">Biaya non-sewa perjalanan (misal <em>Cancellation Fee</em>, <em>Refreshment</em>, <em>Operasional</em>). Hilangkan centang <em>Item Perjalanan</em>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan 4: Armada, Layanan, dan Atribut Lain -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h3 class="font-bold text-sm text-[#0C1014]">D. Standar Nama Armada</h3>
+            <p class="text-slate-600">Gunakan nama baku berikut agar tidak terpecah di grafik armada:</p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">HIACE COMMUTER</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">HIACE PREMIO</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">HIACE 14 SEAT</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">HIACE</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">INNOVA REBORN</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">INNOVA ZENIX</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">INNOVA</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">AVANZA</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">FORTUNER</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">HILUX</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">BLINDVAN</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">TRAGA BOX</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">TRUCK BOX</span>
+              <span class="px-2 py-1 rounded bg-slate-100 font-medium">ADD ON (TAMBAHAN)</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h3 class="font-bold text-sm text-[#0C1014]">E. Jenis Layanan</h3>
+            <ul class="space-y-1.5 text-slate-700">
+              <li><strong>DROP / JEMPUT:</strong> Pengantaran atau penjemputan satu arah.</li>
+              <li><strong>PP (PULANG PERGI):</strong> Perjalanan pulang pergi.</li>
+              <li><strong>DEDICATED:</strong> Unit khusus standby sesuai jadwal/kontrak.</li>
+              <li><strong>LEPAS KUNCI:</strong> Sewa kendaraan tanpa pengemudi.</li>
+              <li><strong>TIDAK TERTULIS:</strong> Jenis layanan tidak tercantum di nota.</li>
+              <li><strong>NON-PERJALANAN:</strong> Khusus item biaya non-transportasi.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h3 class="font-bold text-sm text-[#0C1014]">F. Format Bulan, Durasi &amp; Unit</h3>
+            <ul class="space-y-2 text-slate-700">
+              <li><strong>Bulan:</strong> Format <code>BULAN YYYY</code> (huruf kapital), contoh <code>NOVEMBER 2025</code> atau <code>DESEMBER 2025</code>.</li>
+              <li><strong>Durasi (hari):</strong> Bilangan bulat &ge; 0. Sistem otomatis membaca pola <code>(3 DAYS)</code>, <code>(2 HARI)</code>, atau rentang tanggal seperti <code>10-12 NOV</code>.</li>
+              <li><strong>Unit:</strong> Jumlah unit kendaraan dari kolom <em>Jml</em> atau teks <code>N UNIT</code> pada keterangan.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: BUAT INVOICE BARU -->
+      <section id="tab-create-invoice" class="tab-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-[#0C1014]">7. Buat Invoice Baru &amp; Cetak PDF</h2>
+            <p class="text-sm text-[#0C1014]/65">Buat nota resmi dengan format terstandar, cetak/simpan sebagai PDF, sekaligus masukkan otomatis ke data Analisis Pola Rute.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="resetManualInvoiceForm()"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              Reset Form
+            </button>
+            <button type="button" onclick="printInvoicePdf()"
+              class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" id="btn-save-manual-invoice" onclick="submitManualInvoice()"
+              class="px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] disabled:opacity-50 transition">
+              Simpan ke Sistem &amp; Dashboard
+            </button>
+          </div>
+        </div>
+
+        <div id="create-inv-status" class="hidden text-xs px-4 py-2.5 rounded-lg"></div>
+
+        <!-- Form Input Invoice -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kepada Yth. (Nama Pelanggan) *</label>
+              <input id="ci-customer" type="text" oninput="updateInvoicePreview()" placeholder="Contoh: PT. BORNEO MANDIRI"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal Invoice *</label>
+              <input id="ci-date-picker" type="date" onchange="syncInvoiceDateFromPicker()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+              <div class="text-[11px] text-slate-500 mt-1">Format nota: <strong id="ci-date-label">-</strong></div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">No. Invoice (Opsional)</label>
+              <input id="ci-invoice-id" type="text" oninput="updateInvoicePreview()" placeholder="Contoh: INV/SJI/12/2026/001"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            </div>
+          </div>
+
+          <!-- Daftar Item -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#0C1014]">Daftar Item Sewa / Layanan</h3>
+              <button type="button" onclick="addInvoiceItemRow()"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0C1014] text-[#FFA50A] hover:bg-[#0C1014]/85 transition">
+                + Tambah Item
+              </button>
+            </div>
+            <datalist id="armada-datalist"></datalist>
+            <div id="ci-items-container" class="space-y-3"></div>
+          </div>
+
+          <!-- Potongan, DP, Notes -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs pt-2 border-t border-slate-200">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Potongan / Diskon (Rp)</label>
+              <input id="ci-potongan" type="number" min="0" value="0" oninput="updateInvoicePreview()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">DP / Uang Muka (Rp)</label>
+              <input id="ci-dp" type="number" min="0" value="0" oninput="updateInvoicePreview()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Catatan Nota (Notes)</label>
+              <input id="ci-notes" type="text" value="HARGA SUDAH TERMASUK MOBIL, DRIVER, BBM, TOL, DAN PARKIR VIP" oninput="updateInvoicePreview()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pratinjau Nota Siap Cetak -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#0C1014]">Pratinjau Nota Siap Cetak (A4 / PDF)</h3>
+            <span class="text-xs text-slate-500">Klik <strong>Cetak / Simpan PDF</strong> lalu pilih <em>Save as PDF</em> pada dialog cetak browser.</span>
+          </div>
+
+          <div id="invoice-print-area" class="relative bg-white rounded-xl border border-slate-300 shadow-sm max-w-[794px] mx-auto overflow-hidden select-text text-[#0C1014]">
+            <!-- Background Template Resmi CV. Suka Jalan Indonesia -->
+            <img src="/api/invoice-template" alt="Template Invoice CV. Suka Jalan Indonesia" class="w-full h-auto block pointer-events-none select-none" />
+
+            <!-- Overlay 1: Nama Pelanggan (sejajar dengan 'KEPADA:') & No. Invoice -->
+            <div id="pv-customer" class="absolute font-semibold uppercase tracking-wide text-[#0C1014]"
+              style="top: 17.8%; left: 16.2%; right: 30%; font-size: clamp(13px, 1.8vw, 17px); line-height: 1.2;">-</div>
+            <div id="pv-invoice-id" class="absolute text-right font-semibold text-[#0C1014]"
+              style="top: 17.9%; right: 6.2%; font-size: clamp(11px, 1.4vw, 14px);"></div>
+
+            <!-- Overlay 2: Baris Item di area tabel putih -->
+            <div class="absolute overflow-hidden" style="top: 30.8%; left: 3.8%; right: 6.2%; bottom: 27.2%;">
+              <div id="pv-items-body" class="space-y-3"></div>
+            </div>
+
+            <!-- Overlay 3: Grand Total / Potongan / DP / Sisa (di bawah teks 'GRAND TOTAL') -->
+            <div id="pv-totals-box" class="absolute text-right font-semibold" style="top: 77.3%; right: 13%; left: 52%;"></div>
+
+            <!-- Overlay 4: Custom Notes (hanya tampil jika catatan diubah dari default template) -->
+            <div id="pv-notes-box" class="hidden absolute bg-white pr-2" style="top: 78.6%; left: 11.4%; width: 38%; font-size: clamp(10px, 1.25vw, 12px); line-height: 1.3;">
+              <div class="font-bold text-red-700">NOTES:</div>
+              <div id="pv-notes" class="font-bold text-red-700 uppercase"></div>
+            </div>
+
+            <!-- Overlay 5: Tanggal (Samarinda, ...) di atas tanda tangan -->
+            <div class="absolute text-center font-bold uppercase text-[#0C1014]"
+              style="top: 83.4%; right: 8%; width: 38%; font-size: clamp(13px, 1.7vw, 16px);">
+              SAMARINDA, <span id="pv-date">-</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Edit & Verifikasi Antrean Review -->
+  <div id="review-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Edit &amp; Verifikasi Item</h3>
+          <p class="text-xs text-slate-500" id="modal-subtitle"></p>
+        </div>
+        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-700" id="modal-ket-asli"></div>
+
+      <form id="review-edit-form" onsubmit="submitReviewEdit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input type="hidden" id="edit-filename" />
+        <input type="hidden" id="edit-item-no" />
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Bulan</label>
+          <input type="text" id="edit-bulan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" placeholder="misal: SEPTEMBER 2026" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Armada</label>
+          <input type="text" id="edit-armada" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Koridor Rute</label>
+          <input type="text" id="edit-koridor" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kategori Rute</label>
+          <input type="text" id="edit-kategori" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Jenis Layanan</label>
+          <select id="edit-layanan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
+            <option value="DROP / JEMPUT">DROP / JEMPUT</option>
+            <option value="DEDICATED">DEDICATED</option>
+            <option value="PP (PULANG PERGI)">PP (PULANG PERGI)</option>
+            <option value="LEPAS KUNCI">LEPAS KUNCI</option>
+            <option value="TIDAK TERTULIS">TIDAK TERTULIS</option>
+            <option value="NON-PERJALANAN">NON-PERJALANAN</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Durasi (hr)</label>
+            <input type="number" min="0" id="edit-durasi" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Unit</label>
+            <input type="number" min="0" id="edit-unit" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          </div>
+        </div>
+
+        <div class="sm:col-span-2 flex flex-wrap gap-5 pt-1">
+          <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <input type="checkbox" id="edit-is-transport" class="rounded border-slate-300" />
+            <span>Item Perjalanan (masuk grafik Pola Rute)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <input type="checkbox" id="edit-perlu-review" class="rounded border-slate-300" />
+            <span>Masih Perlu Review</span>
+          </label>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-slate-700 mb-1">Catatan Review (jika masih dicentang)</label>
+          <input type="text" id="edit-alasan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeReviewModal()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-[#0C1014]">Batal</button>
+          <button type="submit" id="btn-save-review" class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] font-bold text-[#0C1014]">Simpan &amp; Tandai Terverifikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Kamus Normalisasi -->
+  <div id="dict-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <h3 class="text-lg font-bold text-[#0C1014]">Pengaturan Kamus Normalisasi</h3>
+          <p class="text-xs text-slate-500">Tambahkan armada, singkatan lokasi, atau kota tujuan luar kota baru agar otomatis dikenali sistem.</p>
+        </div>
+        <button onclick="closeDictModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-xs">
+        <div id="dict-status" class="hidden px-3 py-2 rounded-lg"></div>
+
+        <!-- 1. Armada Tambahan -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div>
+            <div class="font-bold text-slate-800">1. Armada Tambahan</div>
+            <p class="text-slate-500">Contoh: <code>ALPHARD</code>, <code>ELF LONG</code>, <code>BUS MEDIUM</code></p>
+          </div>
+          <div class="flex gap-2">
+            <input id="dict-armada-input" type="text" placeholder="Nama armada baru..."
+              class="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            <button onclick="addDictItem('armada')"
+              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+          </div>
+          <div id="dict-armada-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 2. Singkatan / Alias Lokasi -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div>
+            <div class="font-bold text-slate-800">2. Singkatan / Alias Lokasi</div>
+            <p class="text-slate-500">Contoh: <code>BTG</code> &rarr; <code>BONTANG</code>, <code>PPU</code> &rarr; <code>PENAJAM</code></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <input id="dict-alias-key" type="text" placeholder="Singkatan (misal BTG)"
+              class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            <input id="dict-alias-val" type="text" placeholder="Nama lengkap (misal BONTANG)"
+              class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            <button onclick="addDictItem('location_alias')"
+              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+          </div>
+          <div id="dict-alias-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 3. Kota Tujuan Luar Kota -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div>
+            <div class="font-bold text-slate-800">3. Kota Tujuan Kategori LUAR KOTA</div>
+            <p class="text-slate-500">Nama kota yang otomatis diklasifikasikan ke kategori <strong>LUAR KOTA</strong> (contoh: <code>PENAJAM</code>, <code>PASER</code>).</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="dict-luarkota-input" type="text" placeholder="Nama kota tujuan..."
+              class="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+            <button onclick="addDictItem('luar_kota')"
+              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+          </div>
+          <div id="dict-luarkota-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 px-6 py-3 flex justify-end bg-slate-50">
+        <button onclick="closeDictModal()" class="px-4 py-2 rounded-lg bg-[#0C1014] text-white text-xs font-semibold hover:bg-[#0C1014]/85">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmtRp = (val) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
+    let cachedNormItems = [];
+    let cachedReviewItems = [];
+    let charts = {};
+    let filtersInitialized = false;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#FFA50A]', 'text-[#0C1014]', 'font-semibold');
+        btn.classList.add('text-white/80', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+      });
+      const active = document.getElementById(`nav-${tabId}`);
+      active.classList.add('bg-[#FFA50A]', 'text-[#0C1014]', 'font-semibold');
+      active.classList.remove('text-white/80', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+    }
+
+    function openDocInOcrTab(stem) {
+      switchTab('ocr');
+      document.getElementById('ocr-doc-select').value = stem;
+      loadDocumentDetail(stem);
+    }
+
+    async function loadOverviewAndDocs() {
+      const [ovRes, docRes] = await Promise.all([
+        fetch('/api/overview'),
+        fetch('/api/documents')
+      ]);
+      const ov = await ovRes.json();
+      const docData = await docRes.json();
+
+      document.getElementById('ov-docs').textContent = ov.total_documents;
+      document.getElementById('ov-items').textContent = ov.total_items;
+      document.getElementById('ov-acc').textContent = `${ov.clahe_row_all_match}%`;
+      document.getElementById('ov-rev').textContent = fmtRp(ov.total_item_revenue);
+
+      cachedDocuments = docData.documents || [];
+      const select = document.getElementById('ocr-doc-select');
+      select.innerHTML = '';
+      cachedDocuments.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.stem;
+        opt.textContent = `${d.filename} — ${d.customer || 'Tanpa Customer'}`;
+        select.appendChild(opt);
+      });
+
+      renderDocumentsTable();
+
+      if (cachedDocuments.length > 0) {
+        loadDocumentDetail(cachedDocuments[0].stem);
+      }
+    }
+
+    let cachedDocuments = [];
+
+    function renderDocumentsTable() {
+      const tbody = document.getElementById('doc-list-body');
+      const q = (document.getElementById('doc-search-input')?.value || '').trim().toLowerCase();
+      tbody.innerHTML = '';
+
+      const filtered = cachedDocuments.filter((d) => {
+        if (!q) return true;
+        const hay = `${d.filename || ''} ${d.customer || ''} ${d.invoice_date || ''} ${d.grand_total || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada dokumen yang cocok dengan pencarian.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((d) => {
+        const badge = d.warning_count > 0
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFA50A]/20 text-[#0C1014]">${d.warning_count}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#0C1014] text-white">0</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FFA50A]/10 cursor-pointer transition';
+        tr.onclick = () => openDocInOcrTab(d.stem);
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-semibold text-[#0C1014] underline decoration-[#FFA50A] decoration-2 underline-offset-2">${d.filename}</td>
+          <td class="px-4 py-2.5">${d.customer || '-'}</td>
+          <td class="px-4 py-2.5 text-slate-600">${d.invoice_date || '<span class="text-rose-500">Kosong</span>'}</td>
+          <td class="px-4 py-2.5 text-right">${d.item_count}</td>
+          <td class="px-4 py-2.5 text-right font-medium">${d.grand_total || '-'}</td>
+          <td class="px-4 py-2.5 text-right text-slate-500">${d.ocr_seconds}s</td>
+          <td class="px-4 py-2.5 text-center">${badge}</td>
+          <td class="px-4 py-2.5 text-center">
+            <button class="delete-doc-btn px-2.5 py-1 rounded text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Hapus</button>
+          </td>
+        `;
+        tr.querySelector('.delete-doc-btn').onclick = (e) => {
+          e.stopPropagation();
+          deleteDocument(d.stem, d.filename);
+        };
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteDocument(stem, filename) {
+      if (!confirm(`Yakin ingin menghapus invoice "${filename}"?\n\nGambar, hasil OCR, dan baris itemnya di dashboard akan ikut dihapus.`)) {
+        return;
+      }
+      const statusBox = document.getElementById('upload-status');
+      try {
+        const res = await fetch(`/api/document/${encodeURIComponent(stem)}`, { method: 'DELETE' });
+        const body = await res.json();
+        if (!res.ok) {
+          throw new Error(body.detail || 'Gagal menghapus dokumen.');
+        }
+        statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014]';
+        statusBox.textContent = body.message || `Dokumen ${filename} berhasil dihapus.`;
+        filtersInitialized = false;
+        await loadOverviewAndDocs();
+        await loadDashboard();
+      } catch (err) {
+        statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = `Gagal menghapus: ${err.message}`;
+      }
+    }
+
+    async function loadDocumentDetail(stem) {
+      document.getElementById('img-original').src = `/api/image/${stem}`;
+      document.getElementById('img-clahe').src = `/api/image-clahe/${stem}`;
+      const res = await fetch(`/api/document/${stem}`);
+      const data = await res.json();
+
+      const noteEl = document.getElementById('clahe-note');
+      if (!data.has_clahe_preview) {
+        document.getElementById('clahe-note-python').textContent = data.server_python || '-';
+        document.getElementById('clahe-note-error').textContent = data.cv2_error || 'tidak diketahui';
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      const clahe = data.clahe || {};
+      document.getElementById('ocr-raw-text').textContent = clahe.raw_text || '';
+
+      const warnings = clahe._peringatan || [];
+      const wBox = document.getElementById('ocr-warnings-box');
+      if (warnings.length > 0) {
+        wBox.classList.remove('hidden');
+        wBox.innerHTML = `<strong>Peringatan Validasi:</strong><ul class="list-disc pl-4 mt-1">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+      } else {
+        wBox.classList.add('hidden');
+      }
+
+      const displayObj = { ...clahe };
+      delete displayObj.raw_text;
+      document.getElementById('ocr-parsed-json').textContent = JSON.stringify(displayObj, null, 2);
+    }
+
+    async function loadEvaluation() {
+      const res = await fetch('/api/evaluation');
+      const data = await res.json();
+
+      const tbody = document.getElementById('eval-table-body');
+      tbody.innerHTML = '';
+      data.comparison.forEach(row => {
+        const delta = (row.clahe - row.no_clahe).toFixed(2);
+        const deltaColor = delta > 0 ? 'text-[#FFA50A] font-bold' : (delta < 0 ? 'text-rose-600' : 'text-slate-500');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-2.5 py-2 font-medium text-[#0C1014]">${row.label}</td>
+          <td class="px-2.5 py-2 text-right font-bold text-[#0C1014]">${row.clahe.toFixed(2)}%</td>
+          <td class="px-2.5 py-2 text-right text-slate-500">${row.no_clahe.toFixed(2)}%</td>
+          <td class="px-2.5 py-2 text-right ${deltaColor}">${delta > 0 ? '+' : ''}${delta}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (charts.eval) charts.eval.destroy();
+      charts.eval = new Chart(document.getElementById('evalChart'), {
+        type: 'bar',
+        data: {
+          labels: data.comparison.map(r => r.label),
+          datasets: [
+            { label: 'CLAHE (%)', data: data.comparison.map(r => r.clahe), backgroundColor: '#FFA50A' },
+            { label: 'Tanpa CLAHE (%)', data: data.comparison.map(r => r.no_clahe), backgroundColor: '#0C1014' },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 70, max: 100 } }
+        }
+      });
+
+      cachedEvalData = data;
+      renderMismatchTable(currentMismatchMode);
+    }
+
+    let cachedEvalData = null;
+    let currentMismatchMode = 'clahe';
+
+    function toggleMismatchMode(mode) {
+      currentMismatchMode = mode;
+      const btnClahe = document.getElementById('btn-mm-clahe');
+      const btnNoClahe = document.getElementById('btn-mm-no-clahe');
+      if (mode === 'clahe') {
+        btnClahe.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FFA50A] text-[#0C1014] transition';
+        btnNoClahe.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      } else {
+        btnNoClahe.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0C1014] text-white transition';
+        btnClahe.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      }
+      renderMismatchTable(mode);
+    }
+
+    function renderMismatchTable(mode) {
+      if (!cachedEvalData) return;
+      const isClahe = mode === 'clahe';
+      const rows = isClahe ? (cachedEvalData.mismatches || []) : (cachedEvalData.mismatches_no_clahe || []);
+      const total = isClahe ? cachedEvalData.total_rows : cachedEvalData.total_rows_no_clahe;
+      const count = isClahe ? cachedEvalData.mismatch_rows : cachedEvalData.mismatch_rows_no_clahe;
+
+      document.getElementById('mismatch-title').textContent = isClahe
+        ? 'Daftar Kasus Mismatch (Mode CLAHE)'
+        : 'Daftar Kasus Mismatch (Tanpa CLAHE)';
+      document.getElementById('mismatch-badge').textContent = `${count} dari ${total} baris`;
+
+      const mBody = document.getElementById('mismatch-body');
+      mBody.innerHTML = '';
+      if (rows.length === 0) {
+        mBody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Tidak ada kasus mismatch pada mode ini.</td></tr>`;
+        return;
+      }
+      rows.forEach(m => {
+        const diffs = m.failed_fields.map(f =>
+          `<div class="mb-1"><span class="font-semibold text-rose-700">${f.field}</span>: GT=<code>${f.gt || '(kosong)'}</code> | Pred=<code>${f.pred || '(kosong)'}</code></div>`
+        ).join('');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-medium">${m.doc}</td>
+          <td class="px-4 py-2.5">${m.item_seq}</td>
+          <td class="px-4 py-2.5">${diffs}</td>
+          <td class="px-4 py-2.5 text-slate-600">${m.note || m.warnings || '-'}</td>
+        `;
+        mBody.appendChild(tr);
+      });
+    }
+
+    let currentNormMode = 'all';
+
+    function renderNormTable(rows) {
+      const tbody = document.getElementById('norm-table-body');
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-slate-500">Tidak ada baris yang cocok.</td></tr>`;
+        return;
+      }
+      rows.forEach(r => {
+        const isRev = String(r.perlu_review).toLowerCase() === 'true';
+        const isManual = String(r.dikoreksi_manual).toLowerCase() === 'true';
+        const statusBadge = isRev
+          ? `<span class="px-2 py-0.5 rounded bg-[#FFA50A]/25 text-[#0C1014] font-semibold">${r.alasan_review || 'Perlu Review'}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-[#0C1014] text-white font-semibold">${isManual ? 'Dikoreksi manual' : 'Valid otomatis'}</span>`;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-medium whitespace-nowrap">${r.filename} (#${r.item_no})</td>
+          <td class="px-3 py-2 text-slate-600 max-w-xs">${r.keterangan_asli}</td>
+          <td class="px-3 py-2 font-semibold">${r.armada}</td>
+          <td class="px-3 py-2">${r.koridor_rute}</td>
+          <td class="px-3 py-2">${r.kategori_rute}</td>
+          <td class="px-3 py-2">${r.jenis_layanan}</td>
+          <td class="px-3 py-2 text-right">${r.durasi_hari} hr</td>
+          <td class="px-3 py-2 text-right">${r.jumlah_unit}</td>
+          <td class="px-3 py-2">${statusBadge}</td>
+          <td class="px-3 py-2 text-center">
+            <button class="edit-row-btn px-2.5 py-1 rounded bg-[#0C1014] hover:bg-[#FFA50A] text-white hover:text-[#0C1014] font-semibold transition">Edit</button>
+          </td>
+        `;
+        tr.querySelector('.edit-row-btn').onclick = () => openReviewModal(r);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openReviewModal(row) {
+      document.getElementById('modal-subtitle').textContent = `${row.filename} — Item #${row.item_no}`;
+      document.getElementById('modal-ket-asli').textContent = `Keterangan OCR: ${row.keterangan_asli}`;
+      document.getElementById('edit-filename').value = row.filename;
+      document.getElementById('edit-item-no').value = row.item_no;
+      document.getElementById('edit-bulan').value = row.bulan || '';
+      document.getElementById('edit-armada').value = row.armada || '';
+      document.getElementById('edit-koridor').value = row.koridor_rute || '';
+      document.getElementById('edit-kategori').value = row.kategori_rute || '';
+      document.getElementById('edit-layanan').value = row.jenis_layanan || 'TIDAK TERTULIS';
+      document.getElementById('edit-durasi').value = row.durasi_hari || 0;
+      document.getElementById('edit-unit').value = row.jumlah_unit || 0;
+      document.getElementById('edit-is-transport').checked = String(row.is_transport).toLowerCase() === 'true';
+      document.getElementById('edit-perlu-review').checked = false;
+      document.getElementById('edit-alasan').value = row.alasan_review || '';
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.add('hidden');
+    }
+
+    async function submitReviewEdit(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-save-review');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const payload = {
+          filename: document.getElementById('edit-filename').value,
+          item_no: document.getElementById('edit-item-no').value,
+          bulan: document.getElementById('edit-bulan').value,
+          armada: document.getElementById('edit-armada').value,
+          koridor_rute: document.getElementById('edit-koridor').value,
+          kategori_rute: document.getElementById('edit-kategori').value,
+          jenis_layanan: document.getElementById('edit-layanan').value,
+          durasi_hari: parseInt(document.getElementById('edit-durasi').value || '0', 10),
+          jumlah_unit: parseInt(document.getElementById('edit-unit').value || '0', 10),
+          is_transport: document.getElementById('edit-is-transport').checked,
+          perlu_review: document.getElementById('edit-perlu-review').checked,
+          alasan_review: document.getElementById('edit-alasan').value,
+        };
+        const res = await fetch('/api/review/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || 'Gagal menyimpan perubahan.');
+        }
+        closeReviewModal();
+        filtersInitialized = false;
+        await loadOverviewAndDocs();
+        await loadDashboard();
+        toggleNormView(currentNormMode);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan & Tandai Terverifikasi';
+      }
+    }
+
+    async function uploadNewInvoice() {
+      const input = document.getElementById('upload-invoice-input');
+      const statusBox = document.getElementById('upload-status');
+      const btn = document.getElementById('btn-upload-invoice');
+      if (!input.files || input.files.length === 0) {
+        statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800';
+        statusBox.textContent = 'Silakan pilih file gambar invoice terlebih dahulu.';
+        return;
+      }
+
+      const file = input.files[0];
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses OCR...';
+      statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-800';
+      statusBox.textContent = 'Sedang menjalankan CLAHE + PaddleOCR + Normalisasi Pola Rute... (estimasi ~45-90 detik untuk 1 gambar)';
+
+      try {
+        // Kirim gambar sebagai raw body (tanpa multipart) + nama file lewat query string.
+        const res = await fetch(`/api/upload-invoice?filename=${encodeURIComponent(file.name)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: file,
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          throw new Error(body.detail || 'Gagal memproses invoice.');
+        }
+        const r = body.result;
+        statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014] flex flex-wrap items-center justify-between gap-2';
+        statusBox.innerHTML = `
+          <span><strong>Berhasil!</strong> <code>${r.filename}</code> selesai diproses (${r.ocr_seconds}s OCR, ${r.item_count} item, ${r.warning_count} peringatan). Data &amp; grafik dashboard telah diperbarui.</span>
+          <button onclick="openDocInOcrTab('${r.stem}')" class="px-2.5 py-1 rounded bg-[#0C1014] text-[#FFA50A] font-semibold hover:bg-[#0C1014]/85">Lihat Hasil OCR</button>
+        `;
+        input.value = '';
+        filtersInitialized = false;
+        await loadOverviewAndDocs();
+        await loadDashboard();
+      } catch (err) {
+        statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = `Gagal: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload & Proses OCR';
+      }
+    }
+
+    function applyNormFilter() {
+      const baseRows = currentNormMode === 'review' ? cachedReviewItems : cachedNormItems;
+      const q = (document.getElementById('norm-search-input')?.value || '').trim().toLowerCase();
+      const filtered = !q ? baseRows : baseRows.filter((r) => {
+        const hay = `${r.filename || ''} ${r.keterangan_asli || ''} ${r.armada || ''} ${r.koridor_rute || ''} ${r.kategori_rute || ''} ${r.jenis_layanan || ''} ${r.alasan_review || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      renderNormTable(filtered);
+    }
+
+    function toggleNormView(mode) {
+      currentNormMode = mode;
+      const btnAll = document.getElementById('btn-norm-all');
+      const btnRev = document.getElementById('btn-norm-review');
+      if (mode === 'review') {
+        btnRev.classList.add('ring-2', 'ring-amber-500');
+        btnAll.classList.remove('ring-2', 'ring-slate-500');
+      } else {
+        btnAll.classList.add('ring-2', 'ring-slate-500');
+        btnRev.classList.remove('ring-2', 'ring-amber-500');
+      }
+      applyNormFilter();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-bulan').value = 'ALL';
+      document.getElementById('filter-kategori').value = 'ALL';
+      document.getElementById('filter-armada').value = 'ALL';
+      loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const bulan = document.getElementById('filter-bulan').value || 'ALL';
+      const kat = document.getElementById('filter-kategori').value || 'ALL';
+      const arm = document.getElementById('filter-armada').value || 'ALL';
+
+      const params = new URLSearchParams({ bulan, kategori_rute: kat, armada: arm });
+      const res = await fetch(`/api/route-analysis?${params.toString()}`);
+      const data = await res.json();
+
+      if (!filtersInitialized) {
+        const fillSelect = (id, labelAll, items) => {
+          const sel = document.getElementById(id);
+          const prev = sel.value || 'ALL';
+          sel.innerHTML = `<option value="ALL">${labelAll}</option>`;
+          items.forEach(it => {
+            const opt = document.createElement('option');
+            opt.value = it;
+            opt.textContent = it;
+            sel.appendChild(opt);
+          });
+          sel.value = items.includes(prev) ? prev : 'ALL';
+        };
+        fillSelect('filter-bulan', 'Semua Bulan', data.filters.bulan);
+        fillSelect('filter-kategori', 'Semua Kategori', data.filters.kategori_rute);
+        fillSelect('filter-armada', 'Semua Armada', data.filters.armada);
+        cachedNormItems = data.items;
+        cachedReviewItems = data.review_queue;
+        document.getElementById('btn-norm-review').textContent = `Antrean Review (${cachedReviewItems.length})`;
+        applyNormFilter();
+        loadEda();
+        filtersInitialized = true;
+      }
+
+      document.getElementById('kpi-inv').textContent = data.kpis.total_invoices || 0;
+      document.getElementById('kpi-items').textContent = data.kpis.total_items || 0;
+      document.getElementById('kpi-units').textContent = data.kpis.total_units || 0;
+      document.getElementById('kpi-rev').textContent = fmtRp(data.kpis.total_revenue || 0);
+
+      // Route Chart (Top 8)
+      const topRoutes = data.by_route.slice(0, 8);
+      if (charts.route) charts.route.destroy();
+      charts.route = new Chart(document.getElementById('routeChart'), {
+        type: 'bar',
+        data: {
+          labels: topRoutes.map(r => r.koridor_rute),
+          datasets: [
+            { label: 'Frekuensi Item', data: topRoutes.map(r => r.frekuensi), backgroundColor: '#0C1014', yAxisID: 'y' },
+            { label: 'Omset (Juta Rp)', data: topRoutes.map(r => +(r.pendapatan / 1e6).toFixed(2)), backgroundColor: '#FFA50A', yAxisID: 'y1' },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', title: { display: true, text: 'Frekuensi' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Juta Rp' } },
+          }
+        }
+      });
+
+      // Armada Chart
+      if (charts.armada) charts.armada.destroy();
+      charts.armada = new Chart(document.getElementById('armadaChart'), {
+        type: 'bar',
+        data: {
+          labels: data.by_armada.map(a => a.armada),
+          datasets: [
+            { label: 'Pendapatan (Juta Rp)', data: data.by_armada.map(a => +(a.pendapatan / 1e6).toFixed(2)), backgroundColor: '#FFA50A', hoverBackgroundColor: '#0C1014' }
+          ],
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+      });
+
+      // Service Chart
+      if (charts.service) charts.service.destroy();
+      charts.service = new Chart(document.getElementById('serviceChart'), {
+        type: 'doughnut',
+        data: {
+          labels: data.by_service.map(s => `${s.jenis_layanan} (${s.frekuensi})`),
+          datasets: [{
+            data: data.by_service.map(s => s.pendapatan),
+            backgroundColor: ['#0C1014', '#FFA50A', '#3A424A', '#FFC45C', '#7A838C']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Month Chart
+      if (charts.month) charts.month.destroy();
+      charts.month = new Chart(document.getElementById('monthChart'), {
+        type: 'line',
+        data: {
+          labels: data.by_month.map(m => m.bulan),
+          datasets: [{
+            label: 'Pendapatan (Juta Rp)',
+            data: data.by_month.map(m => +(m.pendapatan / 1e6).toFixed(2)),
+            borderColor: '#FFA50A',
+            pointBackgroundColor: '#0C1014',
+            backgroundColor: 'rgba(255, 165, 10, 0.18)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Matrix Table
+      const mHead = document.getElementById('matrix-head');
+      const mBody = document.getElementById('matrix-body');
+      mHead.innerHTML = '';
+      mBody.innerHTML = '';
+      if (data.matrix.columns.length > 0) {
+        mHead.innerHTML = `<tr>${data.matrix.columns.map(c => `<th class="px-3 py-2.5 text-left font-semibold">${c}</th>`).join('')}</tr>`;
+        data.matrix.rows.forEach(r => {
+          const isTotal = r.armada === 'TOTAL';
+          const tr = document.createElement('tr');
+          if (isTotal) tr.className = 'bg-slate-100 font-bold';
+          tr.innerHTML = data.matrix.columns.map(c => `<td class="px-3 py-2">${r[c]}</td>`).join('');
+          mBody.appendChild(tr);
+        });
+      }
+
+      // Tabel Invoice Terfilter
+      renderFilteredInvoicesTable(data.filtered_items || []);
+    }
+
+    function renderFilteredInvoicesTable(items) {
+      const tbody = document.getElementById('dash-filtered-body');
+      const badge = document.getElementById('dash-filtered-badge');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const uniqueDocs = new Set(items.map(r => r.filename)).size;
+      badge.textContent = `${items.length} item dari ${uniqueDocs} invoice`;
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">Tidak ada invoice yang cocok dengan filter saat ini.</td></tr>`;
+        return;
+      }
+
+      items.forEach((r) => {
+        const stem = String(r.filename || '').replace(/\.[^.]+$/, '');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FFA50A]/10 cursor-pointer transition';
+        tr.onclick = () => openDocInOcrTab(stem);
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-semibold text-[#0C1014] whitespace-nowrap underline decoration-[#FFA50A] decoration-2 underline-offset-2">${r.filename} (#${r.item_no})</td>
+          <td class="px-3 py-2 whitespace-nowrap text-slate-600">${r.bulan || '-'}</td>
+          <td class="px-3 py-2">${r.customer || '-'}</td>
+          <td class="px-3 py-2 font-semibold whitespace-nowrap">${r.armada || '-'}</td>
+          <td class="px-3 py-2">${r.koridor_rute || '-'}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${r.kategori_rute || '-'}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${r.jenis_layanan || '-'}</td>
+          <td class="px-3 py-2 text-right">${r.jumlah_unit || 0}</td>
+          <td class="px-3 py-2 text-right font-semibold whitespace-nowrap">${fmtRp(Number(r.total_num || 0))}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openDictModal() {
+      document.getElementById('dict-status').classList.add('hidden');
+      document.getElementById('dict-modal').classList.remove('hidden');
+      loadDictionary();
+    }
+
+    function closeDictModal() {
+      document.getElementById('dict-modal').classList.add('hidden');
+    }
+
+    function showDictStatus(msg, isError = false) {
+      const box = document.getElementById('dict-status');
+      box.className = isError
+        ? 'px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800'
+        : 'px-3 py-2 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014]';
+      box.textContent = msg;
+    }
+
+    async function loadDictionary() {
+      const res = await fetch('/api/dictionary');
+      const data = await res.json();
+      renderDictionaryChips(data.custom || { armada: [], location_aliases: {}, luar_kota: [] });
+    }
+
+    function renderDictionaryChips(custom) {
+      const renderList = (containerId, items, kind) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        if (!items.length) {
+          el.innerHTML = '<span class="text-slate-400 italic">Belum ada entri tambahan.</span>';
+          return;
+        }
+        items.forEach(({ key, label }) => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-medium';
+          const text = document.createElement('span');
+          text.textContent = label;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-rose-600 hover:text-rose-800 font-bold leading-none';
+          btn.textContent = '×';
+          btn.title = 'Hapus';
+          btn.onclick = () => deleteDictItem(kind, key);
+          chip.appendChild(text);
+          chip.appendChild(btn);
+          el.appendChild(chip);
+        });
+      };
+
+      renderList('dict-armada-list', (custom.armada || []).map(v => ({ key: v, label: v })), 'armada');
+      renderList(
+        'dict-alias-list',
+        Object.entries(custom.location_aliases || {}).map(([k, v]) => ({ key: k, label: `${k} → ${v}` })),
+        'location_alias'
+      );
+      renderList('dict-luarkota-list', (custom.luar_kota || []).map(v => ({ key: v, label: v })), 'luar_kota');
+    }
+
+    async function addDictItem(kind) {
+      let value = '';
+      let target = '';
+      if (kind === 'armada') {
+        value = document.getElementById('dict-armada-input').value.trim();
+      } else if (kind === 'luar_kota') {
+        value = document.getElementById('dict-luarkota-input').value.trim();
+      } else if (kind === 'location_alias') {
+        value = document.getElementById('dict-alias-key').value.trim();
+        target = document.getElementById('dict-alias-val').value.trim();
+      }
+      if (!value || (kind === 'location_alias' && !target)) {
+        showDictStatus('Isi kolom terlebih dahulu sebelum menekan Tambah.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/dictionary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, value, target }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || 'Gagal menyimpan kamus.');
+
+        if (kind === 'armada') document.getElementById('dict-armada-input').value = '';
+        if (kind === 'luar_kota') document.getElementById('dict-luarkota-input').value = '';
+        if (kind === 'location_alias') {
+          document.getElementById('dict-alias-key').value = '';
+          document.getElementById('dict-alias-val').value = '';
+        }
+
+        renderDictionaryChips(body.custom);
+        showDictStatus(body.message || 'Kamus diperbarui.');
+        filtersInitialized = false;
+        await loadDashboard();
+      } catch (err) {
+        showDictStatus(err.message, true);
+      }
+    }
+
+    async function deleteDictItem(kind, value) {
+      try {
+        const res = await fetch('/api/dictionary', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, value }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || 'Gagal menghapus entri kamus.');
+        renderDictionaryChips(body.custom);
+        showDictStatus(body.message || 'Entri kamus dihapus.');
+        filtersInitialized = false;
+        await loadDashboard();
+      } catch (err) {
+        showDictStatus(err.message, true);
+      }
+    }
+
+    // =====================================================
+    // TAB 7: BUAT INVOICE BARU & CETAK PDF
+    // =====================================================
+    const ID_MONTHS = [
+      'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
+      'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
+    ];
+    let manualInvoiceDateText = '';
+
+    function formatDateIndo(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate.toUpperCase();
+      const y = parts[0];
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (!m || m < 1 || m > 12 || !d) return isoDate.toUpperCase();
+      return `${d} ${ID_MONTHS[m - 1]} ${y}`;
+    }
+
+    function syncInvoiceDateFromPicker() {
+      const val = document.getElementById('ci-date-picker').value;
+      manualInvoiceDateText = formatDateIndo(val);
+      document.getElementById('ci-date-label').textContent = manualInvoiceDateText || '-';
+      updateInvoicePreview();
+    }
+
+    async function loadArmadaDatalist() {
+      try {
+        const res = await fetch('/api/dictionary');
+        const data = await res.json();
+        const all = [...(data.custom?.armada || []), ...(data.defaults?.armada || [])];
+        const unique = [...new Set(all)];
+        const dl = document.getElementById('armada-datalist');
+        dl.innerHTML = unique.map(a => `<option value="${a}"></option>`).join('');
+      } catch (e) {
+        // abaikan jika gagal
+      }
+    }
+
+    function addInvoiceItemRow(prefill = {}) {
+      const container = document.getElementById('ci-items-container');
+      const idx = container.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'ci-item-row border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2.5 text-xs';
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#0C1014] ci-row-title">Item #${idx}</span>
+          <button type="button" onclick="removeInvoiceItemRow(this)" class="text-rose-600 hover:text-rose-800 font-semibold">Hapus</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Armada</label>
+            <input type="text" list="armada-datalist" class="ci-armada w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              placeholder="INNOVA REBORN / HIACE..." value="${prefill.armada || ''}" oninput="updateInvoicePreview()" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rute / Tujuan</label>
+            <input type="text" class="ci-rute w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              placeholder="SAMARINDA - BALIKPAPAN" value="${prefill.rute || ''}" oninput="updateInvoicePreview()" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Layanan</label>
+            <select class="ci-layanan w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" onchange="updateInvoicePreview()">
+              <option value="DEDICATED">DEDICATED</option>
+              <option value="DROP / JEMPUT">DROP / JEMPUT</option>
+              <option value="PP (PULANG PERGI)">PP (PULANG PERGI)</option>
+              <option value="LEPAS KUNCI">LEPAS KUNCI</option>
+              <option value="TIDAK TERTULIS">TIDAK TERTULIS</option>
+              <option value="NON-PERJALANAN">NON-PERJALANAN</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Perjalanan (Opsional)</label>
+            <input type="text" class="ci-tgl w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              placeholder="Misal: 2 - 3 DESEMBER 2026" value="${prefill.tgl || ''}" oninput="updateInvoicePreview()" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi (hr)</label>
+            <input type="number" min="1" value="${prefill.durasi || 1}" class="ci-durasi w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              oninput="recalcItemSubtotal(this)" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit</label>
+            <input type="number" min="1" value="${prefill.unit || 1}" class="ci-unit w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              oninput="recalcItemSubtotal(this)" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Harga / Unit (Rp)</label>
+            <input type="number" min="0" value="${prefill.harga || 0}" class="ci-harga w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              oninput="recalcItemSubtotal(this)" />
+          </div>
+          <div class="flex items-center pb-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" class="ci-mult-durasi rounded border-slate-300" checked onchange="recalcItemSubtotal(this)" />
+              <span>&times; Durasi</span>
+            </label>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Subtotal (Rp)</label>
+            <input type="number" min="0" value="0" class="ci-total w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold"
+              oninput="updateInvoicePreview()" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Item</label>
+            <input type="text" class="ci-catatan w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"
+              placeholder="Opsional..." oninput="updateInvoicePreview()" />
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      renumberInvoiceRows();
+      updateInvoicePreview();
+    }
+
+    function removeInvoiceItemRow(btn) {
+      const container = document.getElementById('ci-items-container');
+      if (container.children.length <= 1) {
+        alert('Minimal harus ada 1 item pada invoice.');
+        return;
+      }
+      btn.closest('.ci-item-row').remove();
+      renumberInvoiceRows();
+      updateInvoicePreview();
+    }
+
+    function renumberInvoiceRows() {
+      document.querySelectorAll('#ci-items-container .ci-item-row').forEach((row, i) => {
+        row.querySelector('.ci-row-title').textContent = `Item #${i + 1}`;
+      });
+    }
+
+    function recalcItemSubtotal(el) {
+      const row = el.closest('.ci-item-row');
+      const dur = Math.max(1, parseInt(row.querySelector('.ci-durasi').value || '1', 10));
+      const unit = Math.max(1, parseInt(row.querySelector('.ci-unit').value || '1', 10));
+      const harga = Math.max(0, parseInt(row.querySelector('.ci-harga').value || '0', 10));
+      const multDur = row.querySelector('.ci-mult-durasi').checked;
+      row.querySelector('.ci-total').value = multDur ? (unit * dur * harga) : (unit * harga);
+      updateInvoicePreview();
+    }
+
+    function buildClientItemKeterangan(it) {
+      const lay = (it.jenis_layanan || '').toUpperCase();
+      if (lay === 'NON-PERJALANAN') return (it.catatan_item || 'OPERASIONAL').toUpperCase();
+      const parts = [];
+      if (it.armada) parts.push(it.armada.toUpperCase());
+      if (it.tanggal_perjalanan && it.durasi_hari > 1) parts.push(`${it.tanggal_perjalanan.toUpperCase()} (${it.durasi_hari} DAYS)`);
+      else if (it.tanggal_perjalanan) parts.push(it.tanggal_perjalanan.toUpperCase());
+      else if (it.durasi_hari > 1) parts.push(`(${it.durasi_hari} DAYS)`);
+      if (it.rute) parts.push(it.rute.toUpperCase());
+      if (lay && lay !== 'TIDAK TERTULIS') {
+        if (lay === 'DROP / JEMPUT') parts.push('(DROP)');
+        else if (lay === 'PP (PULANG PERGI)') parts.push('(PP)');
+        else if (lay === 'LEPAS KUNCI') parts.push('LEPAS KUNCI');
+        else parts.push(`(${lay})`);
+      }
+      if (it.catatan_item) parts.push(it.catatan_item.toUpperCase());
+      return parts.join(', ') || '(Isi keterangan item)';
+    }
+
+    function collectManualInvoicePayload() {
+      const items = [];
+      document.querySelectorAll('#ci-items-container .ci-item-row').forEach((row) => {
+        items.push({
+          armada: row.querySelector('.ci-armada').value.trim(),
+          rute: row.querySelector('.ci-rute').value.trim(),
+          jenis_layanan: row.querySelector('.ci-layanan').value,
+          tanggal_perjalanan: row.querySelector('.ci-tgl').value.trim(),
+          durasi_hari: Math.max(0, parseInt(row.querySelector('.ci-durasi').value || '1', 10)),
+          jumlah_unit: Math.max(1, parseInt(row.querySelector('.ci-unit').value || '1', 10)),
+          harga_per_unit: Math.max(0, parseInt(row.querySelector('.ci-harga').value || '0', 10)),
+          total: Math.max(0, parseInt(row.querySelector('.ci-total').value || '0', 10)),
+          catatan_item: row.querySelector('.ci-catatan').value.trim(),
+        });
+      });
+      return {
+        invoice_id: document.getElementById('ci-invoice-id').value.trim(),
+        customer: document.getElementById('ci-customer').value.trim(),
+        invoice_date: manualInvoiceDateText,
+        items,
+        potongan: Math.max(0, parseInt(document.getElementById('ci-potongan').value || '0', 10)),
+        dp: Math.max(0, parseInt(document.getElementById('ci-dp').value || '0', 10)),
+        notes: document.getElementById('ci-notes').value.trim(),
+      };
+    }
+
+    const DEFAULT_TEMPLATE_NOTES = 'HARGA SUDAH TERMASUK MOBIL, DRIVER, BBM, TOL, DAN PARKIR VIP';
+
+    function updateInvoicePreview() {
+      const p = collectManualInvoicePayload();
+      document.getElementById('pv-customer').textContent = p.customer ? p.customer.toUpperCase() : '(NAMA PELANGGAN)';
+      document.getElementById('pv-date').textContent = p.invoice_date || '-';
+      document.getElementById('pv-invoice-id').textContent = p.invoice_id ? `NO: ${p.invoice_id.toUpperCase()}` : '';
+
+      const customNotes = p.notes && p.notes.toUpperCase() !== DEFAULT_TEMPLATE_NOTES;
+      document.getElementById('pv-notes').textContent = p.notes || '';
+      document.getElementById('pv-notes-box').classList.toggle('hidden', !customNotes);
+
+      const container = document.getElementById('pv-items-body');
+      container.innerHTML = '';
+      let subtotal = 0;
+      p.items.forEach((it, idx) => {
+        subtotal += it.total;
+        const row = document.createElement('div');
+        row.className = 'grid items-start gap-2 text-[#0C1014] font-normal';
+        row.style.gridTemplateColumns = '41% 14% 23% 22%';
+        row.style.fontSize = 'clamp(11.5px, 1.5vw, 14px)';
+        row.style.lineHeight = '1.35';
+        row.innerHTML = `
+          <div class="break-words">${idx + 1}. ${buildClientItemKeterangan(it)}</div>
+          <div>${it.jumlah_unit} UNIT</div>
+          <div>${fmtRp(it.harga_per_unit)}</div>
+          <div>${fmtRp(it.total)}</div>
+        `;
+        container.appendChild(row);
+      });
+
+      const grandTotal = Math.max(0, subtotal - p.potongan);
+      const sisa = p.dp > 0 ? Math.max(0, grandTotal - p.dp) : 0;
+      const tBox = document.getElementById('pv-totals-box');
+      let html = `<div class="font-semibold text-[#0C1014]" style="font-size: clamp(16px, 2.2vw, 22px);">${fmtRp(grandTotal)}</div>`;
+      if (p.potongan > 0) {
+        html += `<div class="text-rose-700 font-semibold" style="font-size: clamp(11px, 1.35vw, 13px);">Potongan: -${fmtRp(p.potongan)}</div>`;
+      }
+      if (p.dp > 0) {
+        html += `<div class="text-[#0C1014] font-semibold" style="font-size: clamp(11px, 1.35vw, 13px);">DP: ${fmtRp(p.dp)} &middot; Sisa: <span class="font-semibold">${fmtRp(sisa)}</span></div>`;
+      }
+      tBox.innerHTML = html;
+    }
+
+    function printInvoicePdf() {
+      updateInvoicePreview();
+      window.print();
+    }
+
+    async function submitManualInvoice() {
+      const payload = collectManualInvoicePayload();
+      const statusBox = document.getElementById('create-inv-status');
+      const btn = document.getElementById('btn-save-manual-invoice');
+
+      if (!payload.customer) {
+        statusBox.className = 'text-xs px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = 'Nama pelanggan wajib diisi.';
+        return;
+      }
+      if (!payload.invoice_date) {
+        statusBox.className = 'text-xs px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = 'Tanggal invoice wajib diisi.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await fetch('/api/create-invoice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || 'Gagal menyimpan invoice.');
+
+        statusBox.className = 'text-xs px-4 py-2.5 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014] flex flex-wrap items-center justify-between gap-2';
+        statusBox.innerHTML = `
+          <span><strong>Berhasil!</strong> ${body.message}</span>
+          <button onclick="switchTab('dashboard')" class="px-2.5 py-1 rounded bg-[#0C1014] text-[#FFA50A] font-semibold">Lihat Dashboard</button>
+        `;
+        filtersInitialized = false;
+        await loadOverviewAndDocs();
+        await loadDashboard();
+      } catch (err) {
+        statusBox.className = 'text-xs px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = `Gagal: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan ke Sistem & Dashboard';
+      }
+    }
+
+    function resetManualInvoiceForm() {
+      document.getElementById('ci-customer').value = '';
+      document.getElementById('ci-invoice-id').value = '';
+      document.getElementById('ci-potongan').value = '0';
+      document.getElementById('ci-dp').value = '0';
+      document.getElementById('ci-notes').value = DEFAULT_TEMPLATE_NOTES;
+      document.getElementById('create-inv-status').classList.add('hidden');
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('ci-date-picker').value = today;
+      syncInvoiceDateFromPicker();
+      document.getElementById('ci-items-container').innerHTML = '';
+      addInvoiceItemRow();
+    }
+
+    // =====================================================
+    // TAB 5: EXPLORATORY DATA ANALYSIS (EDA)
+    // =====================================================
+    async function loadEda() {
+      const res = await fetch('/api/eda');
+      const data = await res.json();
+      const s = data.summary || {};
+
+      document.getElementById('eda-transport-pct').textContent = `${s.transport_pct ?? 0}%`;
+      document.getElementById('eda-transport-sub').textContent = `${s.transport_count ?? 0} perjalanan · ${s.non_transport_count ?? 0} non-perjalanan`;
+      document.getElementById('eda-date-pct').textContent = `${s.valid_date_pct ?? 0}%`;
+      document.getElementById('eda-service-sub').textContent = `Tanggal lengkap (${s.valid_date_count ?? 0}/${s.total_rows ?? 0}) · Layanan tertulis ${s.valid_service_pct ?? 0}%`;
+      document.getElementById('eda-mean-total').textContent = fmtRp(s.mean_total || 0);
+      document.getElementById('eda-median-sub').textContent = `Median: ${fmtRp(s.median_total || 0)}`;
+      document.getElementById('eda-ready-pct').textContent = `${s.ready_pct ?? 0}%`;
+      document.getElementById('eda-review-sub').textContent = `${s.review_count ?? 0} baris masih di antrean review`;
+
+      if (charts.edaItemsDoc) charts.edaItemsDoc.destroy();
+      charts.edaItemsDoc = new Chart(document.getElementById('edaItemsDocChart'), {
+        type: 'bar',
+        data: {
+          labels: (data.items_per_doc || []).map(x => x.label),
+          datasets: [{ label: 'Jumlah Nota', data: (data.items_per_doc || []).map(x => x.jumlah_nota), backgroundColor: '#0C1014' }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+      });
+
+      if (charts.edaStatus) charts.edaStatus.destroy();
+      charts.edaStatus = new Chart(document.getElementById('edaStatusChart'), {
+        type: 'doughnut',
+        data: {
+          labels: (data.status_breakdown || []).map(x => x.status),
+          datasets: [{
+            data: (data.status_breakdown || []).map(x => x.jumlah),
+            backgroundColor: ['#0C1014', '#FFA50A', '#E11D48', '#94A3B8'],
+          }],
+        },
+        options: { responsive: true, maintainAspectRatio: false },
+      });
+
+      if (charts.edaDuration) charts.edaDuration.destroy();
+      charts.edaDuration = new Chart(document.getElementById('edaDurationChart'), {
+        type: 'bar',
+        data: {
+          labels: (data.duration_dist || []).map(x => x.label),
+          datasets: [{ label: 'Jumlah Item', data: (data.duration_dist || []).map(x => x.jumlah_item), backgroundColor: '#FFA50A' }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+      });
+
+      if (charts.edaTariff) charts.edaTariff.destroy();
+      charts.edaTariff = new Chart(document.getElementById('edaTariffChart'), {
+        type: 'bar',
+        data: {
+          labels: (data.tariff_by_category || []).map(x => x.kategori_rute),
+          datasets: [
+            { label: 'Rata-rata (Juta Rp)', data: (data.tariff_by_category || []).map(x => +(x.mean / 1e6).toFixed(2)), backgroundColor: '#FFA50A' },
+            { label: 'Maksimum (Juta Rp)', data: (data.tariff_by_category || []).map(x => +(x.max / 1e6).toFixed(2)), backgroundColor: '#0C1014' },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
+      });
+
+      const tbody = document.getElementById('eda-stats-body');
+      tbody.innerHTML = '';
+      (data.descriptive_stats || []).forEach(r => {
+        const f = (v) => r.is_currency ? fmtRp(v) : v;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-semibold text-[#0C1014]">${r.variabel}</td>
+          <td class="px-4 py-2.5 text-right">${r.count}</td>
+          <td class="px-4 py-2.5 text-right font-medium">${f(r.mean)}</td>
+          <td class="px-4 py-2.5 text-right">${f(r.median)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-600">${f(r.min)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-600">${f(r.max)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    (async function init() {
+      await loadOverviewAndDocs();
+      await loadEvaluation();
+      await loadDashboard();
+      await loadArmadaDatalist();
+      resetManualInvoiceForm();
+    })();
+  </script>
+</body>
+</html>

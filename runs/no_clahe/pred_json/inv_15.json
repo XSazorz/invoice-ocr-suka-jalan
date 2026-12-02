@@ -1,0 +1,49 @@
+{
+    "invoice_id": "",
+    "customer": "JANUAR - MUSIK KITA FEST",
+    "invoice_date": "11 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "HIACE COMMUTER, 11 - 12 SEPTEMBER 2026, SAMARINDA AREA (DEDICATED)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 2.800.000",
+            "total": "Rp 5.600.000"
+        },
+        {
+            "keterangan": "BLINDVAN, 11 - 12 SEPTEMBER 2026, SAMARINDA AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.200.000",
+            "total": "Rp 1.200.000"
+        },
+        {
+            "keterangan": "INNOVA ZENIX, 11 - 12 SEPTEMBER 2026, SAMARINDA AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.200.000",
+            "total": "Rp 1.200.000"
+        },
+        {
+            "keterangan": "HIACE COMMUTER, 11 - 12 SEPTEMBER 2026, BPP - SMD AREA (DEDICATED)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 4.400.000",
+            "total": "Rp 8.800.000"
+        },
+        {
+            "keterangan": "BLINDVAN, 11 - 12 SEPTEMBER 2026, BPP - SMD AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.200.000",
+            "total": "Rp 2.200.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 19.000.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_15.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 50.6049,
+        "parse_ms": 0.5,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: JANUAR - MUSIK KITA FEST\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. HIACE COMMUTER | 11 - 12 SEPTEMBER 2026 | 2 UNIT | Rp 2.800.000 | Rp 5.600.000\nSAMARINDA AREA (DEDICATED)\n2. BLINDVAN | 1 UNIT | Rp 1.200.000 | Rp 1.200.000\n11 - 12 SEPTEMBER 2026\nSAMARINDA AREA (DEDICATED)\n3. INNOVA ZENIX | 11 - 12 SEPTEMBER 2026 | 1 UNIT | Rp 1.200.000 | Rp 1.200.000\nSAMARINDA AREA (DEDICATED)\n4. HIACE COMMUTER | 11 - 12 SEPTEMBER 2026 | 2 UNIT | Rp 4.400.000 | Rp 8.800.000\nBPP - SMD AREA (DEDICATED)\n5. BLINDVAN | 11 - 12 SEPTEMBER 2026 | 1 UNIT | Rp 2.200.000 | Rp 2.200.000\nBPP - SMD AREA (DEDICATED)\nGRAND TOTAL\nNOTES:\nHARGA SUDAH TERMASUK MOBIL | Rp 19.000.000\nDRIVER, BBM, TOL, DAN PARKIR VIP\nSAMARINDA, 11 SEPTEMBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. AWANG LONG NO. 60 - KEC. SAMARINDA KOTA\nSAMARINDA,KALIMANTAN TIMUR"
+}

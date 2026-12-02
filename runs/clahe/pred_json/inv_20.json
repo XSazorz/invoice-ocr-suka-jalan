@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "PT. VANTAM TAHTA JAYA",
+    "invoice_date": "21 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 19 - 21 SEPTEMBER 2026 (3 DAYS), SMD - TGR AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.100.000",
+            "total": "Rp 3.300.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp3.300.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_20.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 34.9296,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: PT. VANTAM TAHTA JAYA\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 1 UNIT | Rp 1.100.000 | Rp 3.300.000\n19 - 21 SEPTEMBER 2026 (3 DAYS)\nSMD - TGR AREA (DEDICATED)\nGRAND TOTAL\nRp3.300.000\nNOTES: HARGA SUDAH TERMASUK MOBIL,\nBBM, TOL, & DRIVER\nSAMARINDA, 21 SEPTEMBER 2026\nNama Rekening: Berliano Yusuf K.\nNo. Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}

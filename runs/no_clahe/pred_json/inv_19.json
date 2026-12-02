@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "PT. MIGAS MANDIRI PRATAMA KUTAI MAHAKAM",
+    "invoice_date": "18 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 18 SEPTEMBER 2026, LEPAS KUNCI",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 750.000",
+            "total": "Rp 750.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 750.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_19.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 36.0538,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: PT. MIGAS MANDIRI PRATAMA\nKUTAI MAHAKAM\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 1 UNIT | Rp 750.000 | Rp 750.000\n18 SEPTEMBER 2026\nLEPAS KUNCI\nGRAND TOTAL\nRp 750.000\nSAMARINDA, 18 SEPTEMBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}

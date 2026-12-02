@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "BAPAK ATMA JAYA",
+    "invoice_date": "29 AGUSTUS 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 26 - 26 AGUSTUS 2026 (2 DAYS), SMD - KUBAR PP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 3.000.000",
+            "total": "Rp 3.000.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 3.000.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_12.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 37.6843,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: BAPAK ATMA JAYA\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 1 UNIT | Rp 3.000.000 | Rp 3.000.000\n26 - 26 AGUSTUS 2026 (2 DAYS)\nSMD - KUBAR PP\nGRAND TOTAL\nRp 3.000.000\nNOTES: HARGA SUDAH TERMASUK MOBIL,\nBBM, TOL, & DRIVER\nSAMARINDA, 29 AGUSTUS 2026\nNama Rekening: Berliano Yusuf K.\nNo. Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}

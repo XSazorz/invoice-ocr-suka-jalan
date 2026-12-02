@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "PT. MIGAS MANDIRI PRATAMA KUTAI MAHAKAM",
+    "invoice_date": "9 OKTOBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA ZENIX, SEWA LEPAS KUNCI, 9 OKTOBER 2026 (1 HARI)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 850.000",
+            "total": "Rp 850.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 850.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_28.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 40.2275,
+        "parse_ms": 0.5,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALN\nSUKA JALAN TRAVEL\nKEPADA: PT. MIGAS MANDIRI PRATAMA KUTAI MAHAKAM\nDI TEMPAT\nKETERANGAN | JML | HARGA SATUAN | TOTAL\nUNIT\n1. INNOVA ZENIX | SEWA LEPAS KUNCI | 1 UNIT | Rp 850.000 | Rp 850.000\n9 OKTOBER 2026 (1 HARI)\nSYARAT & KETENTUAN:\n1. Pemakaian mobil meliputi area:\nSamarinda & Balikpapan\nSelebihnya akan dikenakan biaya\ntambahan.\n2. Kerusakan seperti: Ban\nbenjol/robek, lecet/rusak akibat\nbenturan; ditanggung oleh\npenyewa.\n3. Penyewa wajib mengembalikan\nmobil dalam keadaan baik/seperti\nsaat pertama diambil.\nGRAND TOTAL\nRp 850.000\nSAMARINDA, 9 OKTOBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO.60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

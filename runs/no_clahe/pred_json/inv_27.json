@@ -1,0 +1,43 @@
+{
+    "invoice_id": "",
+    "customer": "KO SANDY",
+    "invoice_date": "3 OKTOBER 2026",
+    "items": [
+        {
+            "keterangan": "HIACE PREMIO, 2 OKTOBER 2026, BPP - SMD (DEDICATED)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 2.000.000",
+            "total": "Rp 4.000.000"
+        },
+        {
+            "keterangan": "HIACE PREMIO, 3 - 4 OKTOBER 2026, SMD - BPP (DEDICATED)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 3.400.000",
+            "total": "Rp 6.800.000"
+        },
+        {
+            "keterangan": "BLINDVAN, 2 OKTOBER 2026, BPP - SMD (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.300.000",
+            "total": "Rp 1.300.000"
+        },
+        {
+            "keterangan": "BLINDVAN, 3 - 4 OKTOBER 2026, SMD - BPP (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.500.000",
+            "total": "Rp 1.500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "Rp 3.100.000",
+    "grand_total": "Rp 13.600.000",
+    "sisa": "Rp 10.500.000",
+    "_meta": {
+        "filename": "inv_27.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 53.8505,
+        "parse_ms": 1.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: KO SANDY\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. HIACE PREMIO | 2 OKTOBER 2026 | 2 UNIT | Rp 2.000.000 | Rp 4.000.000\nBPP - SMD (DEDICATED)\n2. HIACE PREMIO | 3 - 4 OKTOBER 2026 | 2 UNIT | Rp 3.400.000 | Rp 6.800.000\nSMD - BPP (DEDICATED)\n3. BLINDVAN | 1 UNIT | Rp 1.300.000 | Rp 1.300.000\n2 OKTOBER 2026\nBPP - SMD (DEDICATED)\n4. BLINDVAN | 1 UNIT | Rp 1.500.000 | Rp 1.500.000\n3 - 4 OKTOBER 2026\nSMD - BPP (DEDICATED)\nGRAND TOTAL\nNOTES: | Rp 13.600.000\nHARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | DP: Rp 3.100.000\nVIP BANDARA & DRIVER | SISA: Rp 10.500.000\nSAMARINDA, 3 OKTOBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}

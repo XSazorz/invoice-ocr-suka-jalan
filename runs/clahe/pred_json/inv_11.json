@@ -1,0 +1,49 @@
+{
+    "invoice_id": "",
+    "customer": "HAPPY - MURPHY RADIO",
+    "invoice_date": "25 AGUSTUS 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 21 AGUSTUS 2026, SMD - BPP (JEMPUT 3 TITIK)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 1.400.000"
+        },
+        {
+            "keterangan": "INNOVA, 23 AGUSTUS 2026, BPP - SMD (DROP 3 TITIK)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 1.400.000"
+        },
+        {
+            "keterangan": "AVANZA, 21 AGUSTUS 2026, SMD - BPP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 500.000",
+            "total": "Rp 500.000"
+        },
+        {
+            "keterangan": "AVANZA, 23 AGUSTUS 2026, BPP - SMD",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 500.000",
+            "total": "Rp 500.000"
+        },
+        {
+            "keterangan": "AVANZA, 25 AGUSTUS 2026, BPP - SMD",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 500.000",
+            "total": "Rp 500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 4.300.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_11.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 45.1453,
+        "parse_ms": 1.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nJALN\nSUKA JALAN TRAVEL\nKEPADA: HAPPY - MURPHY RADIO\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 21 AGUSTUS 2026 | 2 UNIT | Rp 700.000 | Rp 1.400.000\nSMD - BPP (JEMPUT 3 TITIK)\n2. INNOVA | 23 AGUSTUS 2026 | 2 UNIT | Rp 700.000 | Rp 1.400.000\nBPP - SMD (DROP 3 TITIK)\n3. AVANZA | 1 UNIT | Rp 500.000 | Rp 500.000\n21 AGUSTUS 2026\nSMD - BPP\n4. AVANZA | 1 UNIT | Rp 500.000 | Rp 500.000\n23 AGUSTUS 2026\nBPP - SMD\n5. AVANZA | 25 AGUSTUS 2026 | 1 UNIT | Rp 500.000 | Rp 500.000\nBPP - SMD\nGRAND TOTAL\nNOTES:\n• HARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, & | Rp 4.300.000\nDRIVER\nSAMARINDA, 25 AGUSTUS 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK\nSUKA JALAN TRAVEL\nJL. AWANG LONG, GG. LANGGAR NO 60 - SAMARINDA,\nKALIMANTAN TIMUR"
+}

@@ -1,0 +1,97 @@
+{
+    "invoice_id": "",
+    "customer": "SEVEN PROMOSINDO",
+    "invoice_date": "26 JULI 2026",
+    "items": [
+        {
+            "keterangan": "HIACE, 21 JULI 2026, TGR AREA - BONTANG",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 2.300.000",
+            "total": "Rp 4.600.000"
+        },
+        {
+            "keterangan": "HIACE, 22 JULI 2026, BONTANG AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 1.900.000",
+            "total": "Rp 3.800.000"
+        },
+        {
+            "keterangan": "HIACE, 23 JULI 2026, BONTANG - BERAU",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 4.000.000",
+            "total": "Rp 8.000.000"
+        },
+        {
+            "keterangan": "INNOVA, 23 JULI 2026, BONTANG - BERAU",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.500.000",
+            "total": "Rp 2.500.000"
+        },
+        {
+            "keterangan": "HILUX, 23 JULI 2026, BONTANG - BERAU",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 3.800.000",
+            "total": "Rp 3.800.000"
+        },
+        {
+            "keterangan": "HIACE, 24 JULI 2026, BERAU AREA - TJ. BATU",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 2.400.000",
+            "total": "Rp 4.800.000"
+        },
+        {
+            "keterangan": "INNOVA, 24 JULI 2026, BERAU AREA - TJ. BATU",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.300.000",
+            "total": "Rp 1.300.000"
+        },
+        {
+            "keterangan": "HILUX, 24 JULI 2026, BERAU - TJ. BATU",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.200.000",
+            "total": "Rp 2.200.000"
+        },
+        {
+            "keterangan": "HIACE, 26 JULI 2026, TJ. BATU - SAMARINDA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 10.000.000",
+            "total": "Rp 5.000.000"
+        },
+        {
+            "keterangan": "INNOVA, 26 JULI 2026, TJ. BATU - SAMARINDA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 3.000.000",
+            "total": "Rp 3.000.000"
+        },
+        {
+            "keterangan": "HILUX, 26 JULI 2026, TJ. BATU - SAMARINDA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 4.500.000",
+            "total": "Rp 4.500.000"
+        },
+        {
+            "keterangan": "OPERASIONAL TJ. BATU, 25 JULI 2025",
+            "jml": "",
+            "harga_per_unit": "",
+            "total": "Rp 1.500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "Rp 10.000.000",
+    "grand_total": "Rp 50.000.000",
+    "sisa": "Rp 40.000.000",
+    "_peringatan": [
+        "Item 9: total 5,000,000 bukan kelipatan jml x harga (20,000,000)",
+        "Item 12: jml kosong.",
+        "Item 12: harga_per_unit kosong (hanya satu harga terbaca).",
+        "Jumlah item (45,000,000) - potongan (0) = 45,000,000, berbeda dari grand_total (50,000,000)"
+    ],
+    "_meta": {
+        "filename": "inv_08.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 60.6165,
+        "parse_ms": 7.15,
+        "warning_count": 4
+    },
+    "raw_text": "SUK\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO. 60 - SAMARINDA\nKALIMANTAN TIMUR\nKEPADA: SEVEN PROMOSINDO\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. HIACE | 21 JULI 2026 | 2 UNIT | Rp 2.300.000 | Rp 4.600.000\nTGR AREA - BONTANG\n2. HIACE | 2 UNIT | Rp 1.900.000 | Rp 3.800.000\n22 JULI 2026\nBONTANG AREA\n3. HIACE | 2 UNIT | Rp 4.000.000 | Rp 8.000.000\n23 JULI 2026\nBONTANG - BERAU\n4. INNOVA | 1 UNIT | Rp 2.500.000 | Rp 2.500.000\n23 JULI 2026\nBONTANG - BERAU\n5. HILUX | 1 UNIT | Rp 3.800.000 | Rp 3.800.000\n23 JULI 2026\nBONTANG - BERAU\n6. HIACE | 2 UNIT | Rp 2.400.000 | Rp 4.800.000\n24 JULI 2026\nBERAU AREA - TJ. BATU\n7. INNOVA | 1 UNIT | Rp 1.300.000 | Rp 1.300.000\n24 JULI 2026\nBERAU AREA - TJ. BATU\n8. HILUX | 24 JULI 2026 | 1 UNIT | Rp 2.200.000 | Rp 2.200.000\nBERAU - TJ. BATU\n9. HIACE | 26 JULI 2026 | 2 UNIT | Rp 10.000.000 | Rp 5.000.000\nTJ. BATU - SAMARINDA\n10. INNOVA | 26 JULI 2026 | 1 UNIT | Rp 3.000.000 | Rp 3.000.000\nTJ. BATU - SAMARINDA\n11. HILUX | 26 JULI 2026 | 1 UNIT | Rp 4.500.000 | Rp 4.500.000\nTJ. BATU - SAMARINDA\n12. OPERASIONAL TJ. BATU | 25 JULI 2025 | Rp 1.500.000\nDP | Rp 10.000.000\nGRAND TOTAL\nNOTES:\n• HARGA SUDAH TERMASUK | Rp 50.000.000\nKENDARAAN, BBM, TOL, PARKIR | & DRIVER | SISA | Rp 40.000.000\nSAMARINDA, 26 JULI 2026\nSUK\nNama Rekening: Berliano Yusuf K. | JAL | BERLIAND YUSUFK\nNo. Rekening: BCA 0270957811 | SUKA JALAN TRAVEL"
+}

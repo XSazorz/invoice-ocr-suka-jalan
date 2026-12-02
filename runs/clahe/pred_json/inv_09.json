@@ -1,0 +1,55 @@
+{
+    "invoice_id": "",
+    "customer": "SKY SEVEN",
+    "invoice_date": "1 AGUSTUS 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA REBORN, 29 JULI 2026, BPP - SMD AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 1.250.000",
+            "total": "Rp 2.500.000"
+        },
+        {
+            "keterangan": "INNOVA REBORN, 30 JULI 2026, SMD AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 900.000",
+            "total": "Rp 1.800.000"
+        },
+        {
+            "keterangan": "INNOVA REBORN, 31 JULI 2026, DROP OFF APT",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 300.000",
+            "total": "Rp 600.000"
+        },
+        {
+            "keterangan": "FORTUNER, 30 JULI 2026, APT - SMD AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 1.850.000",
+            "total": "Rp 3.700.000"
+        },
+        {
+            "keterangan": "FORTUNER, 31 JULI 2026, SMD AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 1.800.000",
+            "total": "Rp 3.600.000"
+        },
+        {
+            "keterangan": "FORTUNER, 1 AGUSTUS 2026, SMD - IKN - BPP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.600.000",
+            "total": "Rp 2.600.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 14.800.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_09.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 45.3989,
+        "parse_ms": 1.51,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nJALN\nSUKA JALAN TRAVEL\nKEPADA: SKY SEVEN\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. INNOVA REBORN | 29 JULI 2026 | 2 UNIT | Rp 1.250.000 | Rp 2.500.000\nBPP - SMD AREA\n2. INNOVA REBORN | 30 JULI 2026 | 2 UNIT | Rp 900.000 | Rp 1.800.000\nSMD AREA\n3. INNOVA REBORN | 2 UNIT | Rp 300.000 | Rp 600.000\n31 JULI 2026\nDROP OFF APT\n4. FORTUNER | 30 JULI 2026 | 2 UNIT | Rp 1.850.000 | Rp 3.700.000\nAPT - SMD AREA\n5. FORTUNER | 2 UNIT | Rp 1.800.000 | Rp 3.600.000\n31 JULI 2026\nSMD AREA\n6. FORTUNER | 1 AGUSTUS 2026 | 1 UNIT | Rp 2.600.000 | Rp 2.600.000\nSMD - IKN - BPP\nGRAND TOTAL\nNOTES:\n• HARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | Rp 14.800.000\n& DRIVER\nSAMARINDA, 1 AGUSTUS 2026\nNama Rekening: Berliano Yusuf K. | SUKA\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKAJALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60 - SAMARINDA,\nKALIMANTAN TIMUR"
+}

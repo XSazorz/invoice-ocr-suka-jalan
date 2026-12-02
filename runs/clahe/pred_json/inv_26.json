@@ -1,0 +1,37 @@
+{
+    "invoice_id": "",
+    "customer": "SANGATTA FIESTA",
+    "invoice_date": "3 OKTOBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA REBORN, 2 - 4 OKTOBER 2026, SMD - SGT - SMD (DEDICATED)",
+            "jml": "8 UNIT",
+            "harga_per_unit": "Rp 3.000.000",
+            "total": "24.000.000"
+        },
+        {
+            "keterangan": "TRUCK BOX, 2 - 4 OKTOBER 2026, SMD - SGT - SMD (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 7.000.000",
+            "total": "7.000.000"
+        },
+        {
+            "keterangan": "ADD ON, 4 OKTOBER 2026, SMD - BPP (DROP ONLY)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "1.400.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 32.400.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_26.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 38.1788,
+        "parse_ms": 1.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nJALN\nSUKA JALAN TRAVEL\nKEPADA: SANGATTA FIESTA\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. INNOVA REBORN | 2 - 4 OKTOBER 2026 | 8 UNIT | Rp 3.000.000 | 24.000.000\nSMD - SGT - SMD (DEDICATED)\n2. TRUCK BOX | 2 - 4 OKTOBER 2026 | 1 UNIT | Rp 7.000.000 | 7.000.000\nSMD - SGT - SMD (DEDICATED)\n3. ADD ON | 4 OKTOBER 2026 | 2 UNIT | Rp 700.000 | 1.400.000\nSMD - BPP (DROP ONLY)\nGRAND TOTAL\nNOTES: | Rp 32.400.000\n• HARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL,\nPENGINAPAN & DRIVER\nSAMARINDA, 3 OKTOBER 2026\nNama Rekening: Berliano Yusuf K.\nNo. Rekening: BCA 0270957811 | SUK\nJAL | BERLIANO YUSUF K.\nSUKAJALAN TRAVEL\nJL. AWANG LONG NO 60, SAMARINDA.\nKALIMANTAN TIMUR"
+}

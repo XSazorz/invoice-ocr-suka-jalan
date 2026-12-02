@@ -1,0 +1,31 @@
+{
+    "invoice_id": "",
+    "customer": "HAPPY - MURPHY RADIO",
+    "invoice_date": "2 JULI 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 17 JULI 2026, SMD - BPP (JEMPUT 3 TITIK)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 1.400.000"
+        },
+        {
+            "keterangan": "INNOVA, 20 JULI 2026, BPP - SMD (DROP 3 TITIK)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 1.400.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 2.800.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_06.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 40.5418,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: HAPPY - MURPHY RADIO\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 17 JULI 2026 | 2 UNIT | Rp 700.000 | Rp 1.400.000\nSMD - BPP (JEMPUT 3 TITIK)\n2. INNOVA\n20 JULI 2026 | BPP - SMD (DROP 3 TITIK) | 2 UNIT | Rp 700.000 | Rp 1.400.000\nGRAND TOTAL\nNOTES:\nHARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | Rp 2.800.000\n& DRIVER\nSAMARINDA, 2 JULI 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

@@ -1,0 +1,31 @@
+{
+    "invoice_id": "",
+    "customer": "SKYDEFANDOM",
+    "invoice_date": "29 AGUSTUS 2026",
+    "items": [
+        {
+            "keterangan": "AVANZA, 26 AGUSTUS 2026, SMD - BPP PP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.200.000",
+            "total": "Rp 1.200.000"
+        },
+        {
+            "keterangan": "AVANZA, 27 AGUSTUS 2026, DROP SMD - APT",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 250.000",
+            "total": "Rp 250.000"
+        }
+    ],
+    "potongan": "Rp 200.000",
+    "dp": "",
+    "grand_total": "Rp 1.250.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_13.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 38.4275,
+        "parse_ms": 1.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: SKYDEFANDOM\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. AVANZA | 26 AGUSTUS 2026 | 1 UNIT | Rp 1.200.000 | Rp 1.200.000\nSMD - BPP PP\n2. AVANZA\n27 AGUSTUS 2026 | DROP SMD - APT | 1 UNIT | Rp 250.000 | Rp 250.000\nPOTONGAN | Rp 200.000\nGRAND TOTAL\nNOTES:\nHARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | Rp 1.250.000\n& DRIVER\nSAMARINDA, 29 AGUSTUS 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60 - SAMARINDA\nKALIMANTAN TIMUR"
+}

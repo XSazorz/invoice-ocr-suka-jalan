@@ -1,0 +1,97 @@
+{
+    "invoice_id": "",
+    "customer": "BU SUTIK - PESTA LAUT SAMBOJA",
+    "invoice_date": "20 OKTOBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA ZENIX, 16 - 17 OKTOBER 2026 (2 DAYS), BPP - SAMBOJA - DROP BANDARA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.900.000",
+            "total": "Rp 1.900.000"
+        },
+        {
+            "keterangan": "INNOVA REBORN, 16 OKTOBER 2026, BPP - SAMBOJA 2x PULANG PERGI",
+            "jml": "3 UNIT",
+            "harga_per_unit": "Rp 2.000.000",
+            "total": "Rp 6.000.000"
+        },
+        {
+            "keterangan": "INNOVA REBORN, 17 OKTOBER 2026, DROP PLATINUM - BANDARA",
+            "jml": "3 UNIT",
+            "harga_per_unit": "Rp 300.000",
+            "total": "Rp 900.000"
+        },
+        {
+            "keterangan": "HIACE PREMIO, 17 OKTOBER 2026, BPP AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.200.000",
+            "total": "Rp 2.200.000"
+        },
+        {
+            "keterangan": "HIACE COMMUTER, 17 OKTOBER 2026, BPP AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.900.000",
+            "total": "Rp 1.900.000"
+        },
+        {
+            "keterangan": "HIACE PREMIO, 18 OKTOBER 2026, BPP - SAMBOJA 2x PULANG PERGI",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 3.500.000",
+            "total": "Rp 3.500.000"
+        },
+        {
+            "keterangan": "HIACE COMMUTER, 18 OKTOBER 2026, BPP - SAMBOJA 2x PULANG PERGI",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 3.200.000",
+            "total": "Rp 3.200.000"
+        },
+        {
+            "keterangan": "HIACE PREMIO, 19 OKTOBER 2026, DROP PLATINUM - BANDARA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 700.000"
+        },
+        {
+            "keterangan": "HIACE COMMUTER, 19 OKTOBER 2026, DROP PLATINUM - BANDARA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 700.000",
+            "total": "Rp 700.000"
+        },
+        {
+            "keterangan": "TRAGA BOX, 16 OKTOBER 2026, BPP - SAMBOJA PP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.300.000",
+            "total": "Rp 1.300.000"
+        },
+        {
+            "keterangan": "TRAGA BOX, 17 OKTOBER 2026, BPP AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 900.000",
+            "total": "Rp 900.000"
+        },
+        {
+            "keterangan": "TRAGA BOX, 18 OKTOBER 2026, BPP - SAMBOJA PP",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.300.000",
+            "total": "Rp 1.300.000"
+        },
+        {
+            "keterangan": "TRAGA BOX, 19 OKTOBER 2026, DROP PLATINUM - BANDARA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 400.000",
+            "total": "Rp 400.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 24.900.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_30.jpeg",
+        "use_preprocessing": false,
+        "ocr_seconds": 73.9688,
+        "parse_ms": 1.01,
+        "warning_count": 0
+    },
+    "raw_text": "SUK\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: BU SUTIK - PESTA LAUT SAMBOJA\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA ZENIX | 16 - 17 OKTOBER 2026 (2 DAYS) | 1 UNIT | Rp 1.900.000 | Rp 1.900.000\nBPP - SAMBOJA - DROP BANDARA\n2. INNOVA REBORN | 16 OKTOBER 2026 | 3 UNIT | Rp 2.000.000 | Rp 6.000.000\nBPP - SAMBOJA 2x PULANG PERGI\n3. INNOVA REBORN\n17 OKTOBER 2026 | 3 UNIT | Rp 300.000 | Rp 900.000\nDROP PLATINUM - BANDARA\n4. HIACE PREMIO | 17 OKTOBER 2026 | 1 UNIT | Rp 2.200.000 | Rp 2.200.000\nBPP AREA (DEDICATED)\n5. HIACE COMMUTER | 17 OKTOBER 2026 | 1 UNIT | Rp 1.900.000 | Rp 1.900.000\nBPP AREA (DEDICATED)\n6. HIACE PREMIO | 1 UNIT | Rp 3.500.000 | Rp 3.500.000\n18 OKTOBER 2026\nBPP - SAMBOJA 2x PULANG PERGI\n7. HIACE COMMUTER | 1 UNIT | Rp 3.200.000 | Rp 3.200.000\n18 OKTOBER 2026\nBPP - SAMBOJA 2x PULANG PERGI\n8. HIACE PREMIO | 1 UNIT | Rp 700.000 | Rp 700.000\n19 OKTOBER 2026\nDROP PLATINUM - BANDARA\n9. HIACE COMMUTER | 19 OKTOBER 2026 | 1 UNIT | Rp 700.000 | Rp 700.000\nDROP PLATINUM - BANDARA\n10. TRAGA BOX | 1 UNIT | Rp 1.300.000 | Rp 1.300.000\n16 OKTOBER 2026\nBPP - SAMBOJA PP\n11. TRAGA BOX | 1 UNIT | Rp 900.000 | Rp 900.000\n17 OKTOBER 2026\nBPP AREA\n12. TRAGA BOX | 1 UNIT | Rp 1.300.000 | Rp 1.300.000\n18 OKTOBER 2026\nBPP - SAMBOJA PP\n13. TRAGA BOX | 19 OKTOBER 2026 | 1 UNIT | Rp 400.000 | Rp 400.000\nDROP PLATINUM - BANDARA\nNOTES: | GRAND TOTAL\nHARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | Rp 24.900.000\nVIP BANDARA & DRIVER\nSAMARINDA, 20 OKTOBER 2026\nSUK\nNama Rekening: Berliano Yusuf K. | JAL\nBERLIANO YUSUF K.\nNo. Rekening: BCA 0270957811 | SUKA JALAN TRAVEL"
+}

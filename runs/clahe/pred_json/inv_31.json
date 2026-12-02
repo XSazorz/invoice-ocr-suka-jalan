@@ -1,0 +1,37 @@
+{
+    "invoice_id": "",
+    "customer": "KO SANDY - GOOD DAY SCHOOLICIOUS",
+    "invoice_date": "20 OKTOBER 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA ZENIX, 18 - 19 OKTOBER 2026 (2 DAYS), SMD AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.500.000",
+            "total": "Rp 1.500.000"
+        },
+        {
+            "keterangan": "HIACE 14 SEAT, 18 - 19 OKTOBER 2026 (2 DAYS), SMD AREA (DEDICATED)",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 3.000.000",
+            "total": "Rp 6.000.000"
+        },
+        {
+            "keterangan": "BLINDVAN, 18 - 19 OKTOBER 2026 (2 DAYS), SMD - AREA (DEDICATED)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.300.000",
+            "total": "Rp 1.300.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 8.800.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_31.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 41.7807,
+        "parse_ms": 1.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALN\nSUKA JALAN TRAVEL\nKEPADA: KO SANDY - GOOD DAY SCHOOLICIOUS\nDI TEMPAT\nKETERANGAN | JML | HARGA PER UNIT | TOTAL\n1. INNOVA ZENIX | 18 - 19 OKTOBER 2026 (2 DAYS) | 1 UNIT | Rp 1.500.000 | Rp 1.500.000\nSMD AREA (DEDICATED)\n2. HIACE 14 SEAT | 2 UNIT | Rp 3.000.000 | Rp 6.000.000\n18 - 19 OKTOBER 2026 (2 DAYS)\nSMD AREA (DEDICATED)\n3. BLINDVAN | 18 - 19 OKTOBER 2026 (2 DAYS) | 1 UNIT | Rp 1.300.000 | Rp 1.300.000\nSMD - AREA (DEDICATED)\nGRAND TOTAL\nNOTES:\nHARGA SUDAH TERMASUK MOBIL, | Rp 8.800.000\nDRIVER, BBM, PARKIR VIP DAN TÓL\nSAMARINDA, 20 OKTOBER 2026\nNama Rekening: Berliano Yusuf K. | SUK\nNo. Rekening: BCA 0270957811 | JAL | BERLIANO YUSUFK\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO. 60 - SAMARINDA,\nKALIMANTAN TIMUR"
+}

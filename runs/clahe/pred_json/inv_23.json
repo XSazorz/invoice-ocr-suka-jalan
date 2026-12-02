@@ -1,0 +1,70 @@
+{
+    "invoice_id": "",
+    "customer": "PT. PUNDI ARTHA UTAMA",
+    "invoice_date": "26 SEPTEMBER 2026",
+    "items": [
+        {
+            "keterangan": "HIACE 14 SEAT, 25 SEPTEMBER 2026, BPP - SMD AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.300.000",
+            "total": "Rp 2.300.000"
+        },
+        {
+            "keterangan": "HIACE 14 SEAT, 26 SEPTEMBER 2026, SMD AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.800.000",
+            "total": "Rp 1.800.000"
+        },
+        {
+            "keterangan": "HIACE 14 SEAT, 27 SEPTEMBER 2026, SMD - BPP AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 2.300.000",
+            "total": "Rp 2.300.000"
+        },
+        {
+            "keterangan": "HIACE 14 SEAT, 26 - 27 SEPTEMBER 2026 (2 DAYS), SMD AREA",
+            "jml": "2 UNIT",
+            "harga_per_unit": "Rp 3.600.000",
+            "total": "Rp 7.200.000"
+        },
+        {
+            "keterangan": "INNOVA REBORN, 26 - 27 SEPTEMBER 2026 (2 DAYS), SAMARINDA AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 1.600.000",
+            "total": "Rp 1.600.000"
+        },
+        {
+            "keterangan": "AVANZA, 23 - 27 SEPTEMBER 2026 (5 DAYS)2UNIT, SAMARINDA AREA",
+            "jml": "",
+            "harga_per_unit": "Rp 900.000",
+            "total": "Rp 9.000.000"
+        },
+        {
+            "keterangan": "AVANZA, 25 - 27 SEPTEMBER 2026 (3 DAYS), SAMARINDA AREA",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 900.000",
+            "total": "Rp 2.700.000"
+        },
+        {
+            "keterangan": "AVANZA, 27 SEPTEMBER 2026, SMD - BPP (DROP ONLY)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 500.000",
+            "total": "Rp 500.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 27.400.000",
+    "sisa": "",
+    "_peringatan": [
+        "Item 6: jml kosong."
+    ],
+    "_meta": {
+        "filename": "inv_23.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 50.0771,
+        "parse_ms": 1.52,
+        "warning_count": 1
+    },
+    "raw_text": "SUKA\nINVOICE\nSUKA JALAN TRAVEL\nKEPADA: PT. PUNDI ARTHA UTAMA\nPIC: BEJO INDRA138\nNo: INV - SJ2907\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. HIACE 14 SEAT | 25 SEPTEMBER 2026 | 1 UNIT | Rp 2.300.000 | Rp 2.300.000\nBPP - SMD AREA\n2. HIACE 14 SEAT | 26 SEPTEMBER 2026 | 1 UNIT | Rp 1.800.000 | Rp 1.800.000\nSMD AREA\n3. HIACE 14 SEAT | 27 SEPTEMBER 2026 | 1 UNIT | Rp 2.300.000 | Rp 2.300.000\nSMD - BPP AREA\n4. HIACE 14 SEAT | 26 - 27 SEPTEMBER 2026 (2 DAYS) | 2 UNIT | Rp 3.600.000 | Rp 7.200.000\nSMD AREA\n5. INNOVA REBORN | 1 UNIT | Rp 1.600.000 | Rp 1.600.000\n26 - 27 SEPTEMBER 2026 (2 DAYS)\nSAMARINDA AREA\n6. AVANZA\n23 - 27 SEPTEMBER 2026 (5 DAYS)2UNIT | Rp 900.000 | Rp 9.000.000\nSAMARINDA AREA\n7. AVANZA | 25 - 27 SEPTEMBER 2026 (3 DAYS) | 1 UNIT | Rp 900.000 | Rp 2.700.000\nSAMARINDA AREA\n8. AVANZA | 27 SEPTEMBER 2026 | 1 UNIT | Rp 500.000 | Rp 500.000\nSMD - BPP (DROP ONLY)\nGRAND TOTAL\nNOTES:\n• HARGA SUDAH TERMASUK\nKENDARAAN, BBM, TOL, PARKIR | Rp 27.400.000\n& DRIVER\nSAMARINDA, 26 SEPTEMBER 2026\nSUK\nNama Rekening: Berliano Yusuf K.\nJAL\nNo. Rekening: BCA 0270957811 | BERLIANO YUSUFK.\nSUKA JALAN TRAVEL\nJL. DANAU UWIS NO. 14 - TENGGARONG - KUKAR\nKALIMANTAN TIMUR"
+}

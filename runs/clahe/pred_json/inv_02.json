@@ -1,0 +1,25 @@
+{
+    "invoice_id": "",
+    "customer": "PAK CHRISTIAN SUWANDI",
+    "invoice_date": "8 JULI 2026",
+    "items": [
+        {
+            "keterangan": "INNOVA, 8 JULI 2026, SMD - BPP (DROP ONLY)",
+            "jml": "1 UNIT",
+            "harga_per_unit": "Rp 650.000",
+            "total": "Rp 650.000"
+        }
+    ],
+    "potongan": "",
+    "dp": "",
+    "grand_total": "Rp 650.000",
+    "sisa": "",
+    "_meta": {
+        "filename": "inv_02.jpeg",
+        "use_preprocessing": true,
+        "ocr_seconds": 34.7687,
+        "parse_ms": 0.0,
+        "warning_count": 0
+    },
+    "raw_text": "SUKA\nINVOICE\nJALAN\nSUKA JALAN TRAVEL\nKEPADA: PAK CHRISTIAN SUWANDI\nDI TEMPAT\nKETERANGAN | JML | HARGA UNIT PER | TOTAL\nHARI\n1. INNOVA | 1 UNIT | Rp 650.000 | Rp 650.000\n8 JULI 2026\nSMD - BPP (DROP ONLY)\nGRAND TOTAL\nNOTES: HARGA SUDAH TERMASUK MOBIL, | Rp 650.000\nBBM, TOL, & DRIVER\nSAMARINDA, 8 JULI 2026\nNama Rekening: Berliano Yusuf K.\nNo.Rekening: BCA 0270957811 | JALAN\nBERLIANO YUSUF K.\nSUKA JALAN TRAVEL\nJL. AWANG LONG GG. LANGGAR NO 60, SAMARINDA\nKALIMANTAN TIMUR"
+}
