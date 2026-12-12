@@ -1,0 +1,12 @@
+﻿field,level_atribut,unit_evaluasi,status_evaluasi,total_baris,gt_terisi,gt_kosong,cocok_terisi,salah_terisi,cocok_kosong,positif_palsu_kosong,akurasi_terisi_persen,spesifisitas_kosong_persen,cocok_semua_baris,akurasi_semua_baris_persen,akurasi_persen,salah_atau_kosong
+invoice_id,header_dokumen,baris,TIDAK_DIEVALUASI_GT_KOSONG,96,0,96,0,0,96,0,,100.0,96,100.0,,0
+customer,header_dokumen,baris,AKTIF,96,96,0,96,0,0,0,100.0,,96,100.0,100.0,0
+invoice_date,header_dokumen,baris,AKTIF,96,94,2,92,2,2,0,97.87,100.0,94,97.92,97.92,2
+keterangan,baris_item,baris,AKTIF,96,96,0,95,1,0,0,98.96,,95,98.96,98.96,1
+jml,baris_item,baris,AKTIF,96,94,2,93,1,2,0,98.94,100.0,95,98.96,98.96,1
+harga_per_unit,baris_item,baris,AKTIF,96,94,2,94,0,2,0,100.0,100.0,96,100.0,100.0,0
+total,baris_item,baris,AKTIF,96,96,0,96,0,0,0,100.0,,96,100.0,100.0,0
+potongan,header_dokumen,baris,SAMPEL_TERBATAS,96,2,94,2,0,94,0,100.0,100.0,96,100.0,100.0,0
+dp,header_dokumen,baris,SAMPEL_TERBATAS,96,17,79,17,0,79,0,100.0,100.0,96,100.0,100.0,0
+grand_total,header_dokumen,baris,AKTIF,96,96,0,96,0,0,0,100.0,,96,100.0,100.0,0
+sisa,header_dokumen,baris,SAMPEL_TERBATAS,96,17,79,17,0,79,0,100.0,100.0,96,100.0,100.0,0

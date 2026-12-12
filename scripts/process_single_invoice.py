@@ -21,31 +21,53 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import batch_ocr_save
+import dataset_registry
 
 
 def upsert_predictions_csv(csv_path: Path, filename: str, new_rows: list[dict]):
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     existing_rows = []
+    existing_fields: list[str] = []
     if csv_path.exists():
         with csv_path.open("r", newline="", encoding="utf-8-sig") as f:
-            for row in csv.DictReader(f):
+            reader = csv.DictReader(f)
+            existing_fields = list(reader.fieldnames or [])
+            for row in reader:
                 if row.get("filename") != filename:
                     existing_rows.append(row)
 
     all_rows = existing_rows + new_rows
     if not all_rows:
         return
-    fieldnames = list(new_rows[0].keys())
+    fieldnames = list(existing_fields)
+    for k in new_rows[0].keys():
+        if k not in fieldnames:
+            fieldnames.append(k)
     with csv_path.open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(all_rows)
+        for r in all_rows:
+            writer.writerow({col: r.get(col, "") for col in fieldnames})
 
 
-def process_single(image_path: Path, use_preprocessing: bool = True) -> dict:
+def process_single(
+    image_path: Path,
+    use_preprocessing: bool = True,
+    save_dir_mode: str | None = None,
+    dataset_origin: str | None = None,
+) -> dict:
     batch_ocr_save.USE_PREPROCESSING = use_preprocessing
-    mode_name = "clahe" if use_preprocessing else "no_clahe"
-    run_dir = BASE_DIR / "runs" / mode_name
+    mode_name = save_dir_mode or "operational"
+    if mode_name in dataset_registry.RESEARCH_MODES and not dataset_registry.is_official_research_stem(
+        image_path.stem
+    ):
+        raise PermissionError(
+            f"Dokumen '{image_path.name}' bukan bagian dari 31 dataset resmi penelitian; "
+            f"gunakan --save-dir-mode operational atau sandbox."
+        )
+    if mode_name == "operational":
+        dataset_registry.ensure_operational_workspace()
+    run_dir = dataset_registry.get_run_dir(mode_name)
     json_dir = run_dir / "pred_json"
     csv_path = run_dir / "predictions.csv"
 
@@ -69,6 +91,19 @@ def process_single(image_path: Path, use_preprocessing: bool = True) -> dict:
         use_preprocessing=use_preprocessing,
         json_dir=json_dir,
     )
+    origin_tag = dataset_origin or (
+        "sandbox_test"
+        if mode_name == "sandbox"
+        else ("operational_upload" if mode_name == "operational" else "research_baseline")
+    )
+    try:
+        saved_payload = json.loads(out_json.read_text(encoding="utf-8"))
+        saved_meta = saved_payload.setdefault("_meta", {})
+        saved_meta["source"] = "ocr"
+        saved_meta["dataset_origin"] = origin_tag
+        out_json.write_text(json.dumps(saved_payload, ensure_ascii=False, indent=4), encoding="utf-8")
+    except Exception:
+        pass
 
     doc_rows = batch_ocr_save.build_csv_rows(
         image_path=image_path,
@@ -78,10 +113,15 @@ def process_single(image_path: Path, use_preprocessing: bool = True) -> dict:
         elapsed_parse=elapsed_parse,
         use_preprocessing=use_preprocessing,
     )
+    if mode_name in ("operational", "sandbox"):
+        for r in doc_rows:
+            r["dataset_origin"] = origin_tag
+            r["source"] = "ocr"
     upsert_predictions_csv(csv_path, image_path.name, doc_rows)
 
     return {
         "mode": mode_name,
+        "use_preprocessing": use_preprocessing,
         "stem": image_path.stem,
         "filename": image_path.name,
         "json_path": str(out_json),
@@ -99,6 +139,12 @@ def main():
     parser.add_argument("--image", required=True, help="Path ke file gambar invoice.")
     parser.add_argument("--no-clahe", action="store_true", help="Nonaktifkan preprocessing CLAHE.")
     parser.add_argument(
+        "--save-dir-mode",
+        choices=["operational", "sandbox", "clahe", "no_clahe"],
+        default="operational",
+        help="Folder tujuan di runs/<mode> (default 'operational' agar riset 31 dokumen tetap terkunci).",
+    )
+    parser.add_argument(
         "--skip-rebuild",
         action="store_true",
         help="Jangan bangun ulang rekap rute (dipakai website, yang melakukannya sendiri).",
@@ -109,7 +155,11 @@ def main():
     if not img_path.exists():
         raise FileNotFoundError(f"Gambar tidak ditemukan: {img_path}")
 
-    result = process_single(img_path, use_preprocessing=not args.no_clahe)
+    result = process_single(
+        img_path,
+        use_preprocessing=not args.no_clahe,
+        save_dir_mode=args.save_dir_mode,
+    )
 
     if not args.skip_rebuild:
         try:

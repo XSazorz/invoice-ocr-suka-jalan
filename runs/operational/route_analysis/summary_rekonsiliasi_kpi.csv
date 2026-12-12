@@ -1,0 +1,8 @@
+﻿kode_komponen,nama_komponen,cakupan_data,nominal_rp,peran_rekonsiliasi
+A1_ITEM_MENTAH,Subtotal Nilai Item Tertulis Mentah,96 baris item,234612220.0,Titik awal penjumlahan kolom Total item hasil OCR/GT
+A2_KOREKSI_FAKTUR,Penyesuaian Salah Ketik Faktur Terdokumentasi (inv_08 #9),1 baris item (harga satuan & total tertukar di nota asli),5000000.0,Menambah Rp 5.000.000 agar cocok dengan Grand Total faktur inv_08 (Rp 50.000.000)
+A3_SUBTOTAL_ITEM_TERKOREKSI,Subtotal Seluruh Item Terkoreksi (A1 + A2),96 baris item (transport + non-transport),239612220.0,Basis nilai kotor seluruh baris sebelum diskon faktur / pemisahan non-transport
+B1_POTONGAN_FAKTUR,Dikurangi: Potongan / Diskon Tingkat Faktur (inv_13),31 dokumen faktur,-200000.0,Pengurang di level dokumen faktur (bukan pada item rute tertentu)
+KPI_1_TOTAL_TAGIHAN_FAKTUR,KPI RESMI 1 — Total Tagihan Faktur (Grand Total Dokumen = A3 - Potongan),31 dokumen faktur,239412220.0,KPI Utama Level Dokumen/Keuangan (Selisih rekonsiliasi: Rp 0)
+C1_NON_PERJALANAN,"Dikurangi dari A3: Item Non-Perjalanan (Cancelation Fee, Operasional, Refreshment)",3 baris item non-perjalanan,-1962220.0,Dikeluarkan dari analitik rute & armada agar tidak mendistorsi tarif sewa unit
+KPI_2_PENDAPATAN_TRANSPORTASI,KPI RESMI 2 — Pendapatan Jasa Transportasi (A3 - Non-Perjalanan),93 baris item perjalanan,237650000.0,"KPI Utama Dashboard Analitik Rute, Koridor, & Armada"

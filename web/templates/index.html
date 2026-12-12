@@ -3,14 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invoice OCR & Analisis Pola Rute — CV. Suka Jalan Indonesia</title>
-  <!-- Aset dimuat LOKAL (tanpa CDN) agar website tetap jalan saat tidak ada internet -->
+  <title>Invoice OCR &amp; Analisis Pola Rute | CV. Suka Jalan Indonesia</title>
+  <!-- Aset dimuat lokal tanpa CDN agar tetap berjalan offline -->
   <script src="/static/vendor/tailwind-3.4.17.js"></script>
   <script src="/static/vendor/chart-4.4.3.umd.min.js"></script>
+  <!-- __WORKSPACE_BOOT__ -->
   <style>
+    html { scroll-padding-top: 4.5rem; }
+    a[href], button:not(:disabled), summary, select:not(:disabled), label[for],
+    input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled) {
+      cursor: pointer;
+    }
+    button:disabled, input:disabled, select:disabled {
+      cursor: not-allowed;
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid #0C1014;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px #FFA50A;
+    }
+    #app-sidebar a:focus-visible, #app-sidebar button:focus-visible {
+      outline: 2px solid #FFA50A;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(255, 165, 10, 0.35);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     @media print {
       @page { size: A4 portrait; margin: 0; }
-      body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body * { visibility: hidden !important; }
       #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
       #invoice-print-area {
@@ -18,7 +54,11 @@
         left: 0 !important;
         top: 0 !important;
         width: 210mm !important;
+        height: 297mm !important;
         max-width: none !important;
+        overflow: hidden !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -26,82 +66,145 @@
         padding: 0 !important;
         background: #ffffff !important;
       }
+      #invoice-print-area > img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: fill !important;
+      }
+      #pv-customer { font-size: 17px !important; }
+      #pv-invoice-id { font-size: 14px !important; }
+      #pv-items-body > div { font-size: 14px !important; }
+      #pv-totals-box > div:first-child { font-size: 22px !important; }
+      #pv-totals-box > div:not(:first-child) { font-size: 13px !important; }
+      #pv-notes-box { font-size: 12px !important; }
+      #pv-date-box { font-size: 16px !important; }
     }
   </style>
 </head>
 <body class="bg-white text-[#0C1014] antialiased">
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-[#FFA50A] focus:text-[#0C1014] focus:font-bold focus:text-xs">
+    Lewati ke konten utama
+  </a>
+
+  <header class="md:hidden sticky top-0 z-30 bg-[#0C1014] text-white border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img src="/api/logo" alt="Logo CV. Suka Jalan Indonesia" width="36" height="36"
+        class="w-9 h-9 rounded-lg object-cover bg-white p-0.5 border border-[#FFA50A]/60 flex-shrink-0" />
+      <div class="min-w-0">
+        <div class="text-sm font-bold leading-tight text-white truncate">OCR &amp; Pola Rute</div>
+        <div class="text-[11px] text-white/75 truncate" id="mobile-ws-badge">Business</div>
+      </div>
+    </div>
+    <button type="button" id="btn-mobile-menu" onclick="toggleMobileSidebar()"
+      aria-expanded="false" aria-controls="app-sidebar"
+      class="min-h-[44px] px-3.5 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition">
+      Menu
+    </button>
+  </header>
+
+  <div id="mobile-sidebar-backdrop" onclick="closeMobileSidebar(false)"
+    class="hidden fixed inset-0 bg-slate-900/60 z-30 md:hidden" aria-hidden="true"></div>
+
   <div class="min-h-screen flex flex-col md:flex-row">
-    <!-- Sidebar -->
-    <aside class="w-full md:w-72 bg-[#0C1014] text-white flex-shrink-0 flex flex-col border-r border-white/10">
-      <div class="p-5 border-b border-white/10 flex items-center gap-3.5">
-        <img src="/api/logo" alt="Logo CV. Suka Jalan Indonesia"
-          class="w-12 h-12 rounded-xl object-cover bg-white p-0.5 border border-[#FFA50A]/60 flex-shrink-0" />
-        <div class="min-w-0">
-          <h1 class="text-base font-bold leading-snug text-white truncate">OCR &amp; Pola Rute</h1>
-          <p class="text-xs text-white/65 truncate">CV. Suka Jalan Indonesia</p>
+    <aside id="app-sidebar" aria-label="Navigasi utama"
+      class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full md:translate-x-0 md:static md:z-auto bg-[#0C1014] text-white flex-shrink-0 flex flex-col border-r border-white/10 transition-transform duration-200">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img src="/api/logo" alt="Logo CV. Suka Jalan Indonesia" width="48" height="48" fetchpriority="high"
+            class="w-12 h-12 rounded-xl object-cover bg-white p-0.5 border border-[#FFA50A]/60 flex-shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-base font-bold leading-snug text-white truncate">OCR &amp; Pola Rute</h1>
+            <p class="text-xs text-white/65 truncate" id="ws-subtitle">CV. Suka Jalan Indonesia</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeMobileSidebar(true)" aria-label="Tutup menu navigasi"
+          class="md:hidden min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 text-xl font-bold transition">
+          &times;
+        </button>
+      </div>
+
+      <div class="px-4 pt-3.5 pb-3 border-b border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-white/50">Peran Aktif</span>
+          <span id="role-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white/15 text-white">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-white/50">Workspace</span>
+          <span id="ws-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFA50A] text-[#0C1014]">Business</span>
+        </div>
+        <div id="ws-switcher-box" class="grid grid-cols-2 gap-1.5 bg-white/5 p-1 rounded-lg text-[11px] font-semibold">
+          <a href="/mitra" id="ws-link-business"
+            class="min-h-[36px] flex items-center justify-center py-1.5 px-2 rounded-md transition bg-[#FFA50A] text-[#0C1014]">
+            Business
+          </a>
+          <a href="/akademik" id="ws-link-academic"
+            class="min-h-[36px] flex items-center justify-center py-1.5 px-2 rounded-md transition text-white/75 hover:text-white hover:bg-white/10">
+            Academic
+          </a>
         </div>
       </div>
 
-      <nav class="p-4 space-y-6 flex-1 overflow-y-auto">
-        <div>
-          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50 mb-2">
-            Pengolahan Data
+      <nav class="p-4 space-y-6 flex-1 overflow-y-auto" aria-label="Menu workspace">
+        <div data-nav-group="main">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50 mb-2" id="nav-group-title-1">
+            Operasional Mitra
           </p>
           <div class="space-y-1">
-            <button onclick="switchTab('understanding')" id="nav-understanding"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-between bg-[#FFA50A] text-[#0C1014]">
-              <span>1. Data Understanding</span>
+            <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" data-workspaces="business,academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
+              <span id="nav-label-dashboard">Dashboard Pola Rute</span>
             </button>
-            <button onclick="switchTab('ocr')" id="nav-ocr"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+            <button type="button" onclick="switchTab('understanding')" id="nav-understanding" data-workspaces="business,academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
+              <span id="nav-label-understanding">Data &amp; Proses Invoice</span>
+            </button>
+            <button type="button" onclick="switchTab('ocr')" id="nav-ocr" data-workspaces="academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
               <span>2. Preprocessing &amp; OCR</span>
             </button>
-            <button onclick="switchTab('evaluation')" id="nav-evaluation"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+            <button type="button" onclick="switchTab('evaluation')" id="nav-evaluation" data-workspaces="academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
               <span>3. Evaluasi Model OCR</span>
             </button>
-            <button onclick="switchTab('normalization')" id="nav-normalization"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
-              <span>4. Normalisasi Pola Rute</span>
+            <button type="button" onclick="switchTab('normalization')" id="nav-normalization" data-workspaces="business,academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
+              <span id="nav-label-normalization">Antrean Review &amp; Kamus</span>
             </button>
-            <button onclick="switchTab('eda')" id="nav-eda"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
+            <button type="button" onclick="switchTab('eda')" id="nav-eda" data-workspaces="academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
               <span>5. Exploratory Data Analysis</span>
             </button>
-          </div>
-        </div>
-
-        <div>
-          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50 mb-2">
-            Dashboard &amp; Panduan
-          </p>
-          <div class="space-y-1">
-            <button onclick="switchTab('dashboard')" id="nav-dashboard"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
-              <span>6. Dashboard Pola Rute</span>
+            <button type="button" onclick="switchTab('create-invoice')" id="nav-create-invoice" data-workspaces="business"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
+              <span>Buat Invoice &amp; Cetak PDF</span>
             </button>
-            <button onclick="switchTab('create-invoice')" id="nav-create-invoice"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
-              <span>7. Buat Invoice</span>
-            </button>
-            <button onclick="switchTab('guide')" id="nav-guide"
-              class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white">
-              <span>8. Panduan &amp; Format</span>
+            <button type="button" onclick="switchTab('guide')" id="nav-guide" data-workspaces="business,academic"
+              class="nav-btn w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition text-white/80 hover:bg-white/10 hover:text-white active:bg-white/15">
+              <span>Panduan &amp; Standar Format</span>
             </button>
           </div>
         </div>
       </nav>
+      <div class="p-4 border-t border-white/10">
+        <button type="button" onclick="logoutUser()"
+          class="w-full min-h-[44px] py-2 px-3 rounded-lg text-xs font-semibold bg-white/10 text-white/90 hover:bg-rose-600 hover:text-white active:bg-rose-700 transition">
+          Keluar / Ganti Peran
+        </button>
+      </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-5 md:p-8 overflow-y-auto bg-[#F8F9FA]">
-      <!-- TAB 1: DATA UNDERSTANDING -->
+    <main id="main-content" tabindex="-1" class="flex-1 min-w-0 p-4 sm:p-5 md:p-8 overflow-y-auto bg-[#F8F9FA]">
       <section id="tab-understanding" class="tab-section space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 class="text-2xl font-bold text-[#0C1014]">1. Data Understanding</h2>
-            <p class="text-sm text-[#0C1014]/65">Gambaran umum dataset invoice CV. Suka Jalan Indonesia dan pratinjau dokumen mentah.</p>
+            <h2 class="text-2xl font-bold text-[#0C1014]" id="understanding-heading">1. Data Understanding</h2>
+            <p class="text-sm text-[#0C1014]/65" id="understanding-subheading">Gambaran umum dataset invoice CV. Suka Jalan Indonesia dan pratinjau dokumen mentah.</p>
           </div>
+        </div>
+
+        <div id="research-lock-banner" class="hidden bg-slate-900 text-white text-xs px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Dataset Penelitian Resmi Terkunci (Read-Only):</strong> Ruang Academic hanya membaca 31 dokumen (96 baris) dari <code>runs/clahe/</code> &amp; <code>runs/no_clahe/</code>. Untuk upload atau buat invoice baru, gunakan <a href="/mitra" class="underline text-[#FFA50A] font-semibold">Business Workspace (/mitra)</a>.</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="overview-cards">
@@ -113,50 +216,63 @@
             <div class="text-xs font-medium text-[#0C1014]/60">Total Baris Item</div>
             <div class="text-2xl font-bold text-[#0C1014] mt-1" id="ov-items">-</div>
           </div>
-          <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+          <div id="ov-acc-card" class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
             <div class="text-xs font-medium text-[#0C1014]/60">Akurasi Row All Match (CLAHE)</div>
-            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="ov-acc">-</div>
+            <div class="text-2xl font-bold text-[#B45309] mt-1" id="ov-acc">-</div>
+          </div>
+          <div id="ov-review-card" class="hidden bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Item Perlu Review</div>
+            <div class="text-2xl font-bold text-[#B45309] mt-1" id="ov-review">-</div>
           </div>
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
-            <div class="text-xs font-medium text-[#0C1014]/60">Total Nilai Item</div>
+            <div class="text-xs font-medium text-[#0C1014]/60">Total Tagihan Faktur (Grand Total)</div>
             <div class="text-2xl font-bold text-[#0C1014] mt-1" id="ov-rev">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="ov-rev-transport">-</div>
           </div>
         </div>
 
-        <!-- Upload Invoice Baru -->
-        <div class="bg-white p-5 rounded-xl border-2 border-[#FFA50A]/60 shadow-sm space-y-3">
+        <div id="upload-invoice-box" class="bg-white p-5 rounded-xl border-2 border-[#FFA50A]/60 shadow-sm space-y-3">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
               <h3 class="font-semibold text-[#0C1014]">Tambah &amp; Proses Invoice Baru (OCR Otomatis)</h3>
-              <p class="text-xs text-[#0C1014]/65 mt-0.5">Unggah gambar nota (.jpg/.jpeg/.png) untuk langsung dijalankan CLAHE + PaddleOCR + Normalisasi Pola Rute.</p>
+              <p class="text-xs text-[#0C1014]/65 mt-0.5">Unggah gambar nota (.jpg/.jpeg/.png) dan pilih mode preprocessing (dengan atau tanpa CLAHE) sebelum dijalankan PaddleOCR + Normalisasi Pola Rute.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <label for="upload-invoice-input" class="sr-only">Pilih file gambar invoice</label>
               <input id="upload-invoice-input" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp"
-                class="text-xs text-[#0C1014]/75 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0C1014] file:text-white hover:file:bg-[#0C1014]/85" />
-              <button id="btn-upload-invoice" onclick="uploadNewInvoice()"
-                class="px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] disabled:opacity-50 transition">
+                class="text-xs text-[#0C1014]/75 file:mr-3 file:py-2.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0C1014] file:text-white hover:file:bg-[#0C1014]/85" />
+              <label for="upload-clahe-mode" class="sr-only">Mode preprocessing gambar</label>
+              <select id="upload-clahe-mode"
+                class="min-h-[40px] border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#0C1014] bg-white focus:ring-2 focus:ring-[#FFA50A]">
+                <option value="true" selected>Pakai CLAHE (Disarankan)</option>
+                <option value="false">Tanpa CLAHE (Gambar Asli)</option>
+              </select>
+              <button type="button" id="btn-upload-invoice" onclick="uploadNewInvoice()"
+                class="min-h-[40px] px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] active:bg-[#d18500] disabled:opacity-50 transition">
                 Upload &amp; Proses OCR
               </button>
             </div>
           </div>
-          <div id="upload-status" class="hidden text-xs px-3 py-2 rounded-lg"></div>
+          <div id="upload-status" aria-live="polite" class="hidden text-xs px-3 py-2 rounded-lg"></div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div>
               <h3 class="font-semibold text-slate-900">Daftar Dokumen Invoice</h3>
-              <span class="text-xs text-slate-500">Klik baris untuk melihat proses Preprocessing &amp; OCR</span>
+              <span class="text-xs text-slate-500" id="doc-list-hint">Klik baris atau tombol Detail untuk menelusuri gambar nota, hasil ekstraksi OCR, dan perbandingan normalisasi</span>
             </div>
+            <label for="doc-search-input" class="sr-only">Cari dokumen invoice</label>
             <input id="doc-search-input" type="search" oninput="renderDocumentsTable()"
-              placeholder="Cari file, pelanggan, tanggal..."
-              class="w-full sm:w-64 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+              placeholder="Cari no. invoice, sumber/file, pelanggan, tanggal..."
+              class="w-full sm:w-72 min-h-[38px] border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#FFA50A]" />
           </div>
           <div class="overflow-x-auto max-h-[460px]">
             <table class="min-w-full text-sm">
               <thead class="bg-slate-50 text-slate-600 sticky top-0">
                 <tr>
-                  <th class="text-left px-4 py-3 font-semibold">File</th>
+                  <th class="text-left px-4 py-3 font-semibold">No. Invoice</th>
+                  <th class="text-left px-4 py-3 font-semibold">Sumber / Nama File</th>
                   <th class="text-left px-4 py-3 font-semibold">Pelanggan</th>
                   <th class="text-left px-4 py-3 font-semibold">Tanggal</th>
                   <th class="text-right px-4 py-3 font-semibold">Jumlah Item</th>
@@ -172,17 +288,16 @@
         </div>
       </section>
 
-      <!-- TAB 2: PREPROCESSING & OCR -->
       <section id="tab-ocr" class="tab-section hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-slate-900">2. Preprocessing (CLAHE) &amp; Ekstraksi OCR</h2>
-            <p class="text-sm text-slate-600">Visualisasi citra asli vs CLAHE, teks mentah PaddleOCR, dan hasil parsing JSON terstruktur.</p>
+            <h2 class="text-2xl font-bold text-slate-900">2. Preprocessing (CLAHE vs Tanpa CLAHE) &amp; Ekstraksi OCR</h2>
+            <p class="text-sm text-slate-600">Perbandingan visual citra asli, mode Tanpa CLAHE, dan preprocessing CLAHE beserta teks mentah PaddleOCR, JSON terstruktur, dan selisih atribut pada dokumen yang sama.</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="ocr-doc-select" class="text-sm font-medium text-slate-700">Pilih Invoice:</label>
             <select id="ocr-doc-select" onchange="loadDocumentDetail(this.value)"
-              class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFA50A]"></select>
+              class="min-h-[40px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-[#FFA50A]"></select>
           </div>
         </div>
 
@@ -191,39 +306,138 @@
           <div class="mt-1 text-[11px] text-amber-900/80">Python server: <code id="clahe-note-python">-</code> &middot; Penyebab: <code id="clahe-note-error">-</code></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div class="text-sm font-semibold text-slate-800 mb-3">Citra Asli (Original)</div>
+        <div id="manual-invoice-note" class="hidden bg-slate-100 border border-slate-300 text-[#0C1014] text-xs px-4 py-3 rounded-lg">
+          <strong>Invoice Manual (Dibuat dari Web):</strong> Dokumen ini dibuat langsung melalui menu <em>7. Buat Invoice</em> sehingga tidak memiliki berkas citra sumber maupun pratinjau CLAHE. Teks ringkasan dan hasil JSON terstruktur tetap ditampilkan di bawah.
+        </div>
+
+        <div id="ocr-images-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div class="text-sm font-semibold text-slate-800">1. Citra Asli Invoice</div>
+            <p class="text-[11px] text-slate-500">Berkas gambar invoice sumber sebelum diproses OCR.</p>
             <div class="bg-slate-100 rounded-lg p-2 flex justify-center">
-              <img id="img-original" src="" alt="Original Invoice" class="max-h-[420px] object-contain rounded" />
+              <img id="img-original" src="" alt="Citra Asli Invoice" width="600" height="800" class="max-h-[360px] w-auto object-contain rounded" />
             </div>
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div class="text-sm font-semibold text-slate-800 mb-3">Hasil Preprocessing CLAHE (Grayscale + Adaptive Contrast)</div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div class="text-sm font-semibold text-slate-800">2. Mode Tanpa CLAHE</div>
+            <p class="text-[11px] text-slate-500">Citra asli langsung diproses PaddleOCR tanpa peningkatan kontras adaptif.</p>
             <div class="bg-slate-100 rounded-lg p-2 flex justify-center">
-              <img id="img-clahe" src="" alt="CLAHE Invoice" class="max-h-[420px] object-contain rounded" />
+              <img id="img-no-clahe" src="" alt="Input Tanpa CLAHE" width="600" height="800" class="max-h-[360px] w-auto object-contain rounded" />
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-[#FFA50A]/60 shadow-sm p-4 space-y-2">
+            <div class="text-sm font-semibold text-slate-800">3. Hasil Preprocessing CLAHE</div>
+            <p class="text-[11px] text-slate-500">Grayscale + CLAHE (<code>clipLimit=2.0</code>, <code>tileGridSize=8x8</code>) sebelum OCR.</p>
+            <div class="bg-slate-100 rounded-lg p-2 flex justify-center">
+              <img id="img-clahe" src="" alt="Hasil Preprocessing CLAHE" width="600" height="800" class="max-h-[360px] w-auto object-contain rounded" />
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div class="text-sm font-semibold text-slate-800 mb-2">Raw Text Hasil PaddleOCR &amp; Row Clustering</div>
-            <pre id="ocr-raw-text" class="bg-slate-900 text-slate-100 text-xs p-4 rounded-lg overflow-auto max-h-80 whitespace-pre-wrap"></pre>
+        <div id="ocr-diff-card" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#0C1014]">Perbandingan Hasil Ekstraksi: Dengan CLAHE vs Tanpa CLAHE</h3>
+              <p class="text-xs text-slate-500">Membandingkan setiap atribut header dan item baris pada dokumen yang sama.</p>
+            </div>
+            <span id="ocr-diff-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">-</span>
           </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="text-left px-4 py-2.5 font-semibold">Atribut / Baris</th>
+                  <th class="text-left px-4 py-2.5 font-semibold">Hasil Dengan CLAHE</th>
+                  <th class="text-left px-4 py-2.5 font-semibold">Hasil Tanpa CLAHE</th>
+                  <th class="text-center px-4 py-2.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="ocr-diff-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl border border-[#FFA50A]/60 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-[#0C1014]">4. Hasil OCR Dengan CLAHE</div>
+              <span id="ocr-meta-clahe" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#FFA50A]/20 text-[#0C1014]">-</span>
+            </div>
+            <div id="ocr-warnings-clahe" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2.5 rounded-lg"></div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-600 mb-1">Teks Mentah PaddleOCR (Row Clustering)</div>
+              <pre id="ocr-raw-clahe" class="bg-slate-900 text-slate-100 text-xs p-3.5 rounded-lg overflow-auto max-h-64 whitespace-pre-wrap"></pre>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-600 mb-1">Hasil Parsing Terstruktur (JSON)</div>
+              <pre id="ocr-json-clahe" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-3.5 rounded-lg overflow-auto max-h-64 whitespace-pre-wrap"></pre>
+            </div>
+          </div>
+
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-            <div class="text-sm font-semibold text-slate-800">Hasil Parsing Terstruktur &amp; Validasi</div>
-            <div id="ocr-warnings-box" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 rounded-lg"></div>
-            <pre id="ocr-parsed-json" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-4 rounded-lg overflow-auto max-h-72 whitespace-pre-wrap"></pre>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-[#0C1014]">5. Hasil OCR Tanpa CLAHE</div>
+              <span id="ocr-meta-noclahe" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">-</span>
+            </div>
+            <div id="ocr-warnings-noclahe" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2.5 rounded-lg"></div>
+            <div id="ocr-noclahe-empty" class="hidden text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-4">
+              Data pembanding Tanpa CLAHE tidak tersedia untuk dokumen ini (dokumen di luar 31 dataset resmi).
+            </div>
+            <div id="ocr-noclahe-content" class="space-y-3">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-600 mb-1">Teks Mentah PaddleOCR (Row Clustering)</div>
+                <pre id="ocr-raw-noclahe" class="bg-slate-900 text-slate-100 text-xs p-3.5 rounded-lg overflow-auto max-h-64 whitespace-pre-wrap"></pre>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-slate-600 mb-1">Hasil Parsing Terstruktur (JSON)</div>
+                <pre id="ocr-json-noclahe" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-3.5 rounded-lg overflow-auto max-h-64 whitespace-pre-wrap"></pre>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: EVALUASI MODEL OCR -->
       <section id="tab-evaluation" class="tab-section hidden space-y-6">
         <div>
           <h2 class="text-2xl font-bold text-slate-900">3. Evaluasi Akurasi Model OCR (CLAHE vs Non-CLAHE)</h2>
-          <p class="text-sm text-slate-600">Komparasi performa ekstraksi terhadap Ground Truth Excel per atribut dan daftar kasus mismatch.</p>
+          <p class="text-sm text-slate-600">Komparasi performa akurasi dan kecepatan proses OCR terhadap Ground Truth Excel per atribut serta daftar kasus mismatch.</p>
+          <div id="eval-methodology-note" class="mt-2 text-xs bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-slate-700">Memuat ringkasan metodologi evaluasi...</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Document All-Match (Mode CLAHE)</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="eval-doc-clahe">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-doc-clahe-sub">-</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Document All-Match (Tanpa CLAHE)</div>
+            <div class="text-2xl font-bold text-[#0C1014] mt-1" id="eval-doc-noclahe">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-doc-noclahe-sub">-</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Peningkatan Document All-Match (Delta)</div>
+            <div class="text-2xl font-bold text-[#B45309] mt-1" id="eval-doc-diff">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-doc-diff-sub">-</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Rata-rata Waktu OCR (Mode CLAHE)</div>
+            <div class="text-xl font-bold text-[#0C1014] mt-1" id="eval-time-clahe">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-time-clahe-range">-</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Rata-rata Waktu OCR (Tanpa CLAHE)</div>
+            <div class="text-xl font-bold text-[#0C1014] mt-1" id="eval-time-noclahe">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-time-noclahe-range">-</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
+            <div class="text-xs font-medium text-[#0C1014]/60">Efisiensi Waktu (CLAHE vs Tanpa CLAHE)</div>
+            <div class="text-xl font-bold text-[#B45309] mt-1" id="eval-time-diff">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="eval-time-diff-sub">-</div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -284,7 +498,6 @@
         </div>
       </section>
 
-      <!-- TAB 4: NORMALISASI POLA RUTE -->
       <section id="tab-normalization" class="tab-section hidden space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
@@ -292,14 +505,15 @@
             <p class="text-sm text-slate-600">Transformasi teks keterangan bebas menjadi atribut terstruktur serta pemisahan antrean review.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <label for="norm-search-input" class="sr-only">Cari baris normalisasi</label>
             <input id="norm-search-input" type="search" oninput="applyNormFilter()"
               placeholder="Cari file, keterangan, armada, rute..."
-              class="w-full sm:w-56 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+              class="w-full sm:w-56 min-h-[38px] border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#FFA50A]" />
             <button onclick="toggleNormView('all')" id="btn-norm-all"
               class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white">Semua Baris</button>
             <button onclick="toggleNormView('review')" id="btn-norm-review"
               class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200">Antrean Review</button>
-            <button onclick="openDictModal()"
+            <button onclick="openDictModal()" id="btn-open-dict"
               class="px-3 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
               Kelola Kamus
             </button>
@@ -311,7 +525,7 @@
             <table class="min-w-full text-xs">
               <thead class="bg-slate-50 text-slate-600 sticky top-0">
                 <tr>
-                  <th class="text-left px-3 py-3 font-semibold">File</th>
+                  <th class="text-left px-3 py-3 font-semibold">No. Invoice / Sumber</th>
                   <th class="text-left px-3 py-3 font-semibold">Keterangan Asli (OCR)</th>
                   <th class="text-left px-3 py-3 font-semibold">Armada</th>
                   <th class="text-left px-3 py-3 font-semibold">Koridor Rute</th>
@@ -329,22 +543,12 @@
         </div>
       </section>
 
-      <!-- TAB 5: EXPLORATORY DATA ANALYSIS (EDA) -->
       <section id="tab-eda" class="tab-section hidden space-y-6">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-bold text-[#0C1014]">5. Exploratory Data Analysis (EDA)</h2>
-            <p class="text-sm text-[#0C1014]/65">Profil kualitas data, sebaran durasi &amp; jumlah item per nota, serta statistik deskriptif hasil ekstraksi sebelum masuk Dashboard bisnis.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <a href="/api/download/eda_report.xlsx"
-              class="px-4 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
-              Unduh Laporan EDA (Excel .xlsx)
-            </a>
-          </div>
+        <div>
+          <h2 class="text-2xl font-bold text-[#0C1014]">5. Exploratory Data Analysis (EDA)</h2>
+          <p class="text-sm text-[#0C1014]/65">Profil kualitas data, sebaran jumlah item per nota, durasi &amp; nilai transaksi, serta statistik deskriptif sebelum masuk Dashboard bisnis.</p>
         </div>
 
-        <!-- 4 Kartu Profil Data EDA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
             <div class="text-xs font-medium text-[#0C1014]/60">Proporsi Item Perjalanan</div>
@@ -358,7 +562,7 @@
           </div>
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
             <div class="text-xs font-medium text-[#0C1014]/60">Rata-rata Nilai Item Perjalanan</div>
-            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="eda-mean-total">-</div>
+            <div class="text-2xl font-bold text-[#B45309] mt-1" id="eda-mean-total">-</div>
             <div class="text-[11px] text-slate-500 mt-0.5" id="eda-median-sub">-</div>
           </div>
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
@@ -368,7 +572,6 @@
           </div>
         </div>
 
-        <!-- 4 Grafik Eksplorasi -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
             <h3 class="font-semibold text-slate-800 mb-3">Distribusi Jumlah Item per Nota</h3>
@@ -383,12 +586,11 @@
             <div class="h-64"><canvas id="edaDurationChart"></canvas></div>
           </div>
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-            <h3 class="font-semibold text-slate-800 mb-3">Rata-rata vs Tarif Maksimum per Kategori Rute (Juta Rp)</h3>
-            <div class="h-64"><canvas id="edaTariffChart"></canvas></div>
+            <h3 class="font-semibold text-slate-800 mb-3">Distribusi Nilai Item Perjalanan</h3>
+            <div class="h-64"><canvas id="edaValueDistChart"></canvas></div>
           </div>
         </div>
 
-        <!-- Tabel Statistik Deskriptif -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200">
             <h3 class="font-semibold text-slate-900">Statistik Deskriptif Variabel Numerik</h3>
@@ -412,48 +614,46 @@
         </div>
       </section>
 
-      <!-- TAB 6: DASHBOARD POLA RUTE (MITRA) -->
       <section id="tab-dashboard" class="tab-section hidden space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-slate-900">6. Dashboard Analisis Pola Rute &amp; Armada</h2>
             <p class="text-sm text-slate-600">Ringkasan eksekutif operasional transportasi CV. Suka Jalan Indonesia.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <a href="/api/download/normalized_items.csv" class="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">Unduh Data Normalisasi (CSV)</a>
-            <a href="/api/download/summary_rute.csv" class="px-3 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">Unduh Rekap Rute (CSV)</a>
-            <a href="/api/download/review_queue.csv" class="px-3 py-2 text-xs font-semibold rounded-lg bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">Unduh Antrean Review (CSV)</a>
+          <div class="flex flex-wrap gap-2" id="dash-download-links">
+            <a id="dl-normalized-items" href="/api/download/normalized_items.csv" class="min-h-[38px] inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">Unduh Data Normalisasi (CSV)</a>
+            <a id="dl-summary-rute" href="/api/download/summary_rute.csv" class="min-h-[38px] inline-flex items-center px-3 py-2 text-xs font-bold rounded-lg bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">Unduh Rekap Rute (CSV)</a>
+            <a id="dl-review-queue" href="/api/download/review_queue.csv" class="min-h-[38px] inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">Unduh Antrean Review (CSV)</a>
+            <a id="dl-recon-kpi" href="/api/download/summary_rekonsiliasi_kpi.csv" class="min-h-[38px] inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">Unduh Rekonsiliasi Data (CSV)</a>
           </div>
         </div>
 
-        <!-- Filters -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
-            <select id="filter-bulan" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <label for="filter-bulan" class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
+            <select id="filter-bulan" onchange="loadDashboard()" class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 text-sm">
               <option value="ALL">Semua Bulan</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Rute</label>
-            <select id="filter-kategori" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <label for="filter-kategori" class="block text-xs font-semibold text-slate-600 mb-1">Kategori Rute</label>
+            <select id="filter-kategori" onchange="loadDashboard()" class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 text-sm">
               <option value="ALL">Semua Kategori</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Armada</label>
-            <select id="filter-armada" onchange="loadDashboard()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <label for="filter-armada" class="block text-xs font-semibold text-slate-600 mb-1">Jenis Armada</label>
+            <select id="filter-armada" onchange="loadDashboard()" class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 text-sm">
               <option value="ALL">Semua Armada</option>
             </select>
           </div>
           <div>
-            <button onclick="resetFilters()" class="w-full px-3 py-2 text-sm font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <button type="button" onclick="resetFilters()" class="w-full min-h-[40px] px-3 py-2 text-sm font-medium rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition">
               Reset Filter
             </button>
           </div>
         </div>
 
-        <!-- KPIs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#0C1014] shadow-sm">
             <div class="text-xs font-medium text-[#0C1014]/60">Invoice Aktif</div>
@@ -468,12 +668,12 @@
             <div class="text-2xl font-bold text-[#0C1014] mt-1" id="kpi-units">-</div>
           </div>
           <div class="bg-white p-5 rounded-xl border border-neutral-200 border-l-4 border-l-[#FFA50A] shadow-sm">
-            <div class="text-xs font-medium text-[#0C1014]/60">Total Pendapatan Perjalanan</div>
-            <div class="text-2xl font-bold text-[#FFA50A] mt-1" id="kpi-rev">-</div>
+            <div class="text-xs font-medium text-[#0C1014]/60">Pendapatan Jasa Transportasi</div>
+            <div class="text-2xl font-bold text-[#B45309] mt-1" id="kpi-rev">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="kpi-rev-faktur-sub">-</div>
           </div>
         </div>
 
-        <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
             <h3 class="font-semibold text-slate-800 mb-3">Top Koridor Rute (Frekuensi vs Omset)</h3>
@@ -493,7 +693,6 @@
           </div>
         </div>
 
-        <!-- Matrix Table -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200">
             <h3 class="font-semibold text-slate-900">Matriks Frekuensi: Armada &times; Kategori Rute</h3>
@@ -506,7 +705,6 @@
           </div>
         </div>
 
-        <!-- Daftar Invoice / Item Terfilter -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -519,7 +717,7 @@
             <table class="min-w-full text-xs">
               <thead class="bg-slate-50 text-slate-600 sticky top-0">
                 <tr>
-                  <th class="text-left px-3 py-3 font-semibold">File</th>
+                  <th class="text-left px-3 py-3 font-semibold">No. Invoice / Sumber</th>
                   <th class="text-left px-3 py-3 font-semibold">Bulan</th>
                   <th class="text-left px-3 py-3 font-semibold">Pelanggan</th>
                   <th class="text-left px-3 py-3 font-semibold">Armada</th>
@@ -536,7 +734,6 @@
         </div>
       </section>
 
-      <!-- TAB 8: PANDUAN & FORMAT -->
       <section id="tab-guide" class="tab-section hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -544,24 +741,22 @@
             <p class="text-sm text-[#0C1014]/65">Tata cara penambahan invoice, pengeditan antrean review, serta standar penulisan format rute, armada, dan layanan.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="switchTab('understanding')"
-              class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
+            <button type="button" onclick="switchTab('understanding')"
+              class="min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] transition">
               Ke Upload Invoice
             </button>
-            <button onclick="switchTab('normalization')"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
+            <button type="button" onclick="switchTab('normalization')"
+              class="min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
               Ke Antrean Review
             </button>
-            <button onclick="openDictModal()"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">
+            <button type="button" onclick="openDictModal()"
+              class="min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#0C1014]/25 text-[#0C1014] hover:bg-[#0C1014] hover:text-white transition">
               Kelola Kamus
             </button>
           </div>
         </div>
 
-        <!-- Ringkasan Alur Kerja -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Panduan 1: Tambah Invoice -->
           <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#FFA50A] shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-[#0C1014]">A. Tata Cara Menambah Invoice Baru</h3>
@@ -578,7 +773,6 @@
             </div>
           </div>
 
-          <!-- Panduan 2: Edit & Verifikasi -->
           <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#0C1014] shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-[#0C1014]">B. Tata Cara Edit &amp; Verifikasi Data</h3>
@@ -597,7 +791,6 @@
           </div>
         </div>
 
-        <!-- Panduan 3: Standar Format Rute -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200">
             <h3 class="font-bold text-[#0C1014]">C. Standar Format Penulisan Rute &amp; Kategori</h3>
@@ -677,7 +870,6 @@
           </div>
         </div>
 
-        <!-- Panduan 4: Armada, Layanan, dan Atribut Lain -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-2.5">
             <h3 class="font-bold text-sm text-[#0C1014]">D. Standar Nama Armada</h3>
@@ -723,7 +915,6 @@
         </div>
       </section>
 
-      <!-- TAB 7: BUAT INVOICE BARU -->
       <section id="tab-create-invoice" class="tab-section hidden space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
@@ -732,49 +923,48 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="resetManualInvoiceForm()"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              class="min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
               Reset Form
             </button>
             <button type="button" onclick="printInvoicePdf()"
-              class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
+              class="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
               Cetak / Simpan PDF
             </button>
             <button type="button" id="btn-save-manual-invoice" onclick="submitManualInvoice()"
-              class="px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] disabled:opacity-50 transition">
+              class="min-h-[40px] px-4 py-2 rounded-lg text-xs font-bold bg-[#FFA50A] text-[#0C1014] hover:bg-[#e89400] active:bg-[#d18500] disabled:opacity-50 transition">
               Simpan ke Sistem &amp; Dashboard
             </button>
           </div>
         </div>
 
-        <div id="create-inv-status" class="hidden text-xs px-4 py-2.5 rounded-lg"></div>
+        <div id="create-inv-status" aria-live="polite" class="hidden text-xs px-4 py-2.5 rounded-lg"></div>
 
-        <!-- Form Input Invoice -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Kepada Yth. (Nama Pelanggan) *</label>
+              <label for="ci-customer" class="block font-semibold text-slate-700 mb-1">Kepada Yth. (Nama Pelanggan) *</label>
               <input id="ci-customer" type="text" oninput="updateInvoicePreview()" placeholder="Contoh: PT. BORNEO MANDIRI"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+                class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Tanggal Invoice *</label>
+              <label for="ci-date-picker" class="block font-semibold text-slate-700 mb-1">Tanggal Invoice *</label>
               <input id="ci-date-picker" type="date" onchange="syncInvoiceDateFromPicker()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+                class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
               <div class="text-[11px] text-slate-500 mt-1">Format nota: <strong id="ci-date-label">-</strong></div>
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">No. Invoice (Opsional)</label>
-              <input id="ci-invoice-id" type="text" oninput="updateInvoicePreview()" placeholder="Contoh: INV/SJI/12/2026/001"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+              <label for="ci-invoice-id" class="block font-semibold text-slate-700 mb-1">No. Invoice (Otomatis)</label>
+              <input id="ci-invoice-id" type="text" readonly placeholder="Otomatis (INV-YYYYMMDD-XXX)"
+                class="w-full min-h-[40px] border border-slate-300 bg-slate-100 text-slate-700 font-semibold rounded-lg px-3 py-2 cursor-not-allowed focus-visible:ring-2 focus-visible:ring-[#FFA50A]" />
+              <div class="text-[11px] text-slate-500 mt-1">Urutan otomatis bersama untuk invoice OCR &amp; Manual.</div>
             </div>
           </div>
 
-          <!-- Daftar Item -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-[#0C1014]">Daftar Item Sewa / Layanan</h3>
               <button type="button" onclick="addInvoiceItemRow()"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0C1014] text-[#FFA50A] hover:bg-[#0C1014]/85 transition">
+                class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0C1014] text-[#FFA50A] hover:bg-[#0C1014]/85 transition">
                 + Tambah Item
               </button>
             </div>
@@ -782,27 +972,25 @@
             <div id="ci-items-container" class="space-y-3"></div>
           </div>
 
-          <!-- Potongan, DP, Notes -->
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs pt-2 border-t border-slate-200">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Potongan / Diskon (Rp)</label>
+              <label for="ci-potongan" class="block font-semibold text-slate-700 mb-1">Potongan / Diskon (Rp)</label>
               <input id="ci-potongan" type="number" min="0" value="0" oninput="updateInvoicePreview()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+                class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">DP / Uang Muka (Rp)</label>
+              <label for="ci-dp" class="block font-semibold text-slate-700 mb-1">DP / Uang Muka (Rp)</label>
               <input id="ci-dp" type="number" min="0" value="0" oninput="updateInvoicePreview()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+                class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
             </div>
             <div class="md:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">Catatan Nota (Notes)</label>
+              <label for="ci-notes" class="block font-semibold text-slate-700 mb-1">Catatan Nota (Notes)</label>
               <input id="ci-notes" type="text" value="HARGA SUDAH TERMASUK MOBIL, DRIVER, BBM, TOL, DAN PARKIR VIP" oninput="updateInvoicePreview()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
+                class="w-full min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
             </div>
           </div>
         </div>
 
-        <!-- Pratinjau Nota Siap Cetak -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-[#0C1014]">Pratinjau Nota Siap Cetak (A4 / PDF)</h3>
@@ -810,8 +998,7 @@
           </div>
 
           <div id="invoice-print-area" class="relative bg-white rounded-xl border border-slate-300 shadow-sm max-w-[794px] mx-auto overflow-hidden select-text text-[#0C1014]">
-            <!-- Background Template Resmi CV. Suka Jalan Indonesia -->
-            <img src="/api/invoice-template" alt="Template Invoice CV. Suka Jalan Indonesia" class="w-full h-auto block pointer-events-none select-none" />
+            <img src="/api/invoice-template" alt="Template Invoice CV. Suka Jalan Indonesia" width="794" height="1123" loading="lazy" class="w-full h-auto block pointer-events-none select-none" />
 
             <!-- Overlay 1: Nama Pelanggan (sejajar dengan 'KEPADA:') & No. Invoice -->
             <div id="pv-customer" class="absolute font-semibold uppercase tracking-wide text-[#0C1014]"
@@ -834,7 +1021,7 @@
             </div>
 
             <!-- Overlay 5: Tanggal (Samarinda, ...) di atas tanda tangan -->
-            <div class="absolute text-center font-bold uppercase text-[#0C1014]"
+            <div id="pv-date-box" class="absolute text-center font-bold uppercase text-[#0C1014]"
               style="top: 83.4%; right: 8%; width: 38%; font-size: clamp(13px, 1.7vw, 16px);">
               SAMARINDA, <span id="pv-date">-</span>
             </div>
@@ -844,15 +1031,137 @@
     </main>
   </div>
 
-  <!-- Modal Edit & Verifikasi Antrean Review -->
-  <div id="review-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+  <div id="doc-detail-modal" role="dialog" aria-modal="true" aria-labelledby="doc-detail-title"
+    class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-3 sm:p-5"
+    onclick="if (event.target === this) closeDocDetailModal()">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="doc-detail-title" class="text-lg font-bold text-[#0C1014]">Detail Penelusuran Invoice</h3>
+            <span id="detail-filename-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0C1014] text-white">-</span>
+            <span id="detail-mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFA50A]/20 text-[#0C1014]">-</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5 truncate" id="detail-subtitle">Menelusuri sumber dokumen, hasil ekstraksi OCR, dan atribut normalisasi.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="detail-open-ocr-btn" onclick="openCurrentDetailInOcrTab()"
+            class="hidden min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-[#0C1014] hover:bg-slate-100 transition">
+            Buka di 2. Preprocessing &amp; OCR
+          </button>
+          <button type="button" onclick="closeDocDetailModal()" aria-label="Tutup dialog"
+            class="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 text-xl font-bold transition">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <div id="detail-loading" class="text-xs px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800">
+          Memuat detail dokumen invoice, hasil ekstraksi OCR, dan data normalisasi...
+        </div>
+        <div id="detail-error" role="alert" class="hidden text-xs px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"></div>
+
+        <div id="detail-content" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Pratinjau Dokumen Nota</span>
+                <div id="detail-img-toggle" class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[11px] font-semibold">
+                  <button type="button" id="detail-btn-img-orig" onclick="setDetailImageMode('orig')"
+                    class="min-h-[32px] px-2.5 py-1 rounded-md bg-[#0C1014] text-white transition">Gambar Asli</button>
+                  <button type="button" id="detail-btn-img-clahe" onclick="setDetailImageMode('clahe')"
+                    class="min-h-[32px] px-2.5 py-1 rounded-md text-slate-700 hover:text-[#0C1014] transition">Hasil CLAHE</button>
+                </div>
+              </div>
+              <a id="detail-img-link" href="#" target="_blank" rel="noopener noreferrer"
+                class="block bg-white rounded-lg border border-slate-200 overflow-hidden hover:border-[#FFA50A] transition"
+                title="Klik untuk membuka gambar ukuran penuh di tab baru">
+                <img id="detail-img" src="" alt="Pratinjau Invoice" width="600" height="800" class="w-full max-h-80 object-contain mx-auto bg-slate-100" />
+              </a>
+              <div id="detail-no-image" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-3">
+                Invoice ini dibuat secara manual di web (tidak memiliki file gambar pindaian).
+              </div>
+              <p class="text-[11px] text-slate-600">Klik gambar untuk membuka ukuran penuh di tab baru.</p>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-[#0C1014]">Ringkasan Header &amp; Hasil Ekstraksi</h4>
+                <span class="text-[11px] text-slate-600" id="detail-dataset-origin"></span>
+              </div>
+              <div id="detail-meta-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"></div>
+              <div id="detail-warnings-box" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-[#0C1014]">Perbandingan Ekstraksi OCR vs Hasil Normalisasi Item Perjalanan</h4>
+                <p class="text-[11px] text-slate-500">Menyandingkan teks keterangan asli dari nota dengan atribut terstruktur yang dipakai di Dashboard Analisis.</p>
+              </div>
+              <span id="detail-norm-summary" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFA50A]/20 text-[#0C1014]">-</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="text-center px-3 py-2.5 font-semibold">#</th>
+                    <th class="text-left px-3 py-2.5 font-semibold">Data Asli (Hasil OCR)</th>
+                    <th class="text-left px-3 py-2.5 font-semibold">Armada</th>
+                    <th class="text-left px-3 py-2.5 font-semibold">Koridor &amp; Kategori Rute</th>
+                    <th class="text-left px-3 py-2.5 font-semibold">Layanan</th>
+                    <th class="text-right px-3 py-2.5 font-semibold">Durasi / Unit</th>
+                    <th class="text-right px-3 py-2.5 font-semibold">Total (Analisis)</th>
+                    <th class="text-left px-3 py-2.5 font-semibold">Status Review</th>
+                    <th class="text-center px-3 py-2.5 font-semibold">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-items-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details id="detail-tech-box" class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <summary class="px-4 py-3 text-xs font-bold text-[#0C1014] cursor-pointer hover:bg-slate-100 select-none">
+              Lihat Data Teknis Ekstraksi (Teks Raw OCR &amp; JSON Terstruktur)
+            </summary>
+            <div class="p-4 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Teks Raw OCR</div>
+                <pre id="detail-raw-text" class="text-[11px] bg-white border border-slate-200 rounded-lg p-3 max-h-64 overflow-auto whitespace-pre-wrap text-slate-700"></pre>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">JSON Terstruktur</div>
+                <pre id="detail-json" class="text-[11px] bg-white border border-slate-200 rounded-lg p-3 max-h-64 overflow-auto text-slate-700"></pre>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="px-5 sm:px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-600">Perubahan koreksi item otomatis memperbarui tabel Normalisasi dan grafik Dashboard.</span>
+        <button type="button" onclick="closeDocDetailModal()"
+          class="min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#0C1014]/85 transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title"
+    class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4"
+    onclick="if (event.target === this) closeReviewModal()">
     <div class="bg-white rounded-xl shadow-xl max-w-xl w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Edit &amp; Verifikasi Item</h3>
-          <p class="text-xs text-slate-500" id="modal-subtitle"></p>
+          <h3 id="review-modal-title" class="text-lg font-bold text-slate-900">Edit &amp; Verifikasi Item</h3>
+          <p class="text-xs text-slate-600" id="modal-subtitle"></p>
         </div>
-        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeReviewModal()" aria-label="Tutup dialog"
+          class="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-lg font-bold transition">&times;</button>
       </div>
 
       <div class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-700" id="modal-ket-asli"></div>
@@ -862,24 +1171,24 @@
         <input type="hidden" id="edit-item-no" />
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Bulan</label>
-          <input type="text" id="edit-bulan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" placeholder="misal: SEPTEMBER 2026" />
+          <label for="edit-bulan" class="block font-semibold text-slate-700 mb-1">Bulan</label>
+          <input type="text" id="edit-bulan" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" placeholder="misal: SEPTEMBER 2026" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Armada</label>
-          <input type="text" id="edit-armada" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          <label for="edit-armada" class="block font-semibold text-slate-700 mb-1">Armada</label>
+          <input type="text" id="edit-armada" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Koridor Rute</label>
-          <input type="text" id="edit-koridor" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          <label for="edit-koridor" class="block font-semibold text-slate-700 mb-1">Koridor Rute</label>
+          <input type="text" id="edit-koridor" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Kategori Rute</label>
-          <input type="text" id="edit-kategori" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          <label for="edit-kategori" class="block font-semibold text-slate-700 mb-1">Kategori Rute</label>
+          <input type="text" id="edit-kategori" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Jenis Layanan</label>
-          <select id="edit-layanan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
+          <label for="edit-layanan" class="block font-semibold text-slate-700 mb-1">Jenis Layanan</label>
+          <select id="edit-layanan" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2">
             <option value="DROP / JEMPUT">DROP / JEMPUT</option>
             <option value="DEDICATED">DEDICATED</option>
             <option value="PP (PULANG PERGI)">PP (PULANG PERGI)</option>
@@ -890,137 +1199,617 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Durasi (hr)</label>
-            <input type="number" min="0" id="edit-durasi" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+            <label for="edit-durasi" class="block font-semibold text-slate-700 mb-1">Durasi (hr)</label>
+            <input type="number" min="0" id="edit-durasi" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Unit</label>
-            <input type="number" min="0" id="edit-unit" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+            <label for="edit-unit" class="block font-semibold text-slate-700 mb-1">Unit</label>
+            <input type="number" min="0" id="edit-unit" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
           </div>
         </div>
 
         <div class="sm:col-span-2 flex flex-wrap gap-5 pt-1">
-          <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+          <label for="edit-is-transport" class="inline-flex items-center gap-2 font-medium text-slate-700">
             <input type="checkbox" id="edit-is-transport" class="rounded border-slate-300" />
             <span>Item Perjalanan (masuk grafik Pola Rute)</span>
           </label>
-          <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+          <label for="edit-perlu-review" class="inline-flex items-center gap-2 font-medium text-slate-700">
             <input type="checkbox" id="edit-perlu-review" class="rounded border-slate-300" />
             <span>Masih Perlu Review</span>
           </label>
         </div>
 
         <div class="sm:col-span-2">
-          <label class="block font-semibold text-slate-700 mb-1">Catatan Review (jika masih dicentang)</label>
-          <input type="text" id="edit-alasan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          <label for="edit-alasan" class="block font-semibold text-slate-700 mb-1">Catatan Review (jika masih dicentang)</label>
+          <input type="text" id="edit-alasan" class="w-full min-h-[38px] border border-slate-300 rounded-lg px-2.5 py-2" />
         </div>
 
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="closeReviewModal()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-[#0C1014]">Batal</button>
-          <button type="submit" id="btn-save-review" class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] font-bold text-[#0C1014]">Simpan &amp; Tandai Terverifikasi</button>
+          <button type="button" onclick="closeReviewModal()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-[#0C1014]">Batal</button>
+          <button type="submit" id="btn-save-review" class="min-h-[40px] px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] font-bold text-[#0C1014]">Simpan &amp; Tandai Terverifikasi</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Pengaturan Kamus Normalisasi -->
-  <div id="dict-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+  <div id="dict-modal" role="dialog" aria-modal="true" aria-labelledby="dict-modal-title"
+    class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4"
+    onclick="if (event.target === this) closeDictModal()">
     <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
         <div>
-          <h3 class="text-lg font-bold text-[#0C1014]">Pengaturan Kamus Normalisasi</h3>
-          <p class="text-xs text-slate-500">Tambahkan armada, singkatan lokasi, atau kota tujuan luar kota baru agar otomatis dikenali sistem.</p>
+          <h3 id="dict-modal-title" class="text-lg font-bold text-[#0C1014]">Pengaturan Kamus Normalisasi</h3>
+          <p class="text-xs text-slate-600">Tambahkan armada, singkatan lokasi, atau kota tujuan luar kota baru agar otomatis dikenali sistem.</p>
         </div>
-        <button onclick="closeDictModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+        <button type="button" onclick="closeDictModal()" aria-label="Tutup dialog"
+          class="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xl font-bold transition">&times;</button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5 text-xs">
-        <div id="dict-status" class="hidden px-3 py-2 rounded-lg"></div>
+        <div id="dict-status" aria-live="polite" class="hidden px-3 py-2 rounded-lg"></div>
 
-        <!-- 1. Armada Tambahan -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
           <div>
             <div class="font-bold text-slate-800">1. Armada Tambahan</div>
-            <p class="text-slate-500">Contoh: <code>ALPHARD</code>, <code>ELF LONG</code>, <code>BUS MEDIUM</code></p>
+            <p class="text-slate-600">Contoh: <code>ALPHARD</code>, <code>ELF LONG</code>, <code>BUS MEDIUM</code></p>
           </div>
-          <div class="flex gap-2">
-            <input id="dict-armada-input" type="text" placeholder="Nama armada baru..."
-              class="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
-            <button onclick="addDictItem('armada')"
-              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="dict-armada-input" type="text" aria-label="Nama armada baru" placeholder="Nama armada baru..."
+              class="flex-1 min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
+            <button type="button" onclick="addDictItem('armada')"
+              class="min-h-[40px] px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
           </div>
           <div id="dict-armada-list" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- 2. Singkatan / Alias Lokasi -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
           <div>
             <div class="font-bold text-slate-800">2. Singkatan / Alias Lokasi</div>
-            <p class="text-slate-500">Contoh: <code>BTG</code> &rarr; <code>BONTANG</code>, <code>PPU</code> &rarr; <code>PENAJAM</code></p>
+            <p class="text-slate-600">Contoh: <code>BTG</code> &rarr; <code>BONTANG</code>, <code>PPU</code> &rarr; <code>PENAJAM</code></p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="dict-alias-key" type="text" placeholder="Singkatan (misal BTG)"
-              class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
-            <input id="dict-alias-val" type="text" placeholder="Nama lengkap (misal BONTANG)"
-              class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
-            <button onclick="addDictItem('location_alias')"
-              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+            <input id="dict-alias-key" type="text" aria-label="Singkatan lokasi" placeholder="Singkatan (misal BTG)"
+              class="sm:col-span-2 min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
+            <input id="dict-alias-val" type="text" aria-label="Nama lengkap lokasi" placeholder="Nama lengkap (misal BONTANG)"
+              class="sm:col-span-2 min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
+            <button type="button" onclick="addDictItem('location_alias')"
+              class="min-h-[40px] px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
           </div>
           <div id="dict-alias-list" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- 3. Kota Tujuan Luar Kota -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
           <div>
             <div class="font-bold text-slate-800">3. Kota Tujuan Kategori LUAR KOTA</div>
-            <p class="text-slate-500">Nama kota yang otomatis diklasifikasikan ke kategori <strong>LUAR KOTA</strong> (contoh: <code>PENAJAM</code>, <code>PASER</code>).</p>
+            <p class="text-slate-600">Nama kota yang otomatis diklasifikasikan ke kategori <strong>LUAR KOTA</strong> (contoh: <code>PENAJAM</code>, <code>PASER</code>).</p>
           </div>
-          <div class="flex gap-2">
-            <input id="dict-luarkota-input" type="text" placeholder="Nama kota tujuan..."
-              class="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#FFA50A]" />
-            <button onclick="addDictItem('luar_kota')"
-              class="px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="dict-luarkota-input" type="text" aria-label="Nama kota tujuan luar kota" placeholder="Nama kota tujuan..."
+              class="flex-1 min-h-[40px] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#FFA50A]" />
+            <button type="button" onclick="addDictItem('luar_kota')"
+              class="min-h-[40px] px-4 py-2 rounded-lg bg-[#FFA50A] hover:bg-[#e89400] text-[#0C1014] font-bold transition">Tambah</button>
           </div>
           <div id="dict-luarkota-list" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
       <div class="border-t border-slate-200 px-6 py-3 flex justify-end bg-slate-50">
-        <button onclick="closeDictModal()" class="px-4 py-2 rounded-lg bg-[#0C1014] text-white text-xs font-semibold hover:bg-[#0C1014]/85">Tutup</button>
+        <button type="button" onclick="closeDictModal()" class="min-h-[40px] px-4 py-2 rounded-lg bg-[#0C1014] text-white text-xs font-semibold hover:bg-[#0C1014]/85">Tutup</button>
       </div>
     </div>
   </div>
 
   <script>
+    const WS_CFG = window.__WORKSPACE_CONFIG__ || {
+      workspace: 'business',
+      scope: 'operational',
+      title: 'Business Workspace: Operasional CV. Suka Jalan Indonesia',
+      subtitle: 'Operasional Harian, Invoice, & Analitik Rute',
+      defaultTab: 'dashboard',
+      role: 'mitra',
+      roleLabel: 'Mitra (CV. Suka Jalan Indonesia)',
+      allowedWorkspaces: ['business'],
+      allowedTabs: ['dashboard', 'understanding', 'normalization', 'create-invoice', 'guide'],
+      canWriteOperational: true,
+      canViewResearch: false,
+    };
+    const IS_ACADEMIC = WS_CFG.workspace === 'academic';
+    const WS_SCOPE = WS_CFG.scope || (IS_ACADEMIC ? 'research' : 'operational');
+    const ALLOWED_TABS = Array.isArray(WS_CFG.allowedTabs) ? WS_CFG.allowedTabs : [];
+    const ALLOWED_WORKSPACES = Array.isArray(WS_CFG.allowedWorkspaces) ? WS_CFG.allowedWorkspaces : ['business'];
+
+    function canAccessTab(tabId) {
+      return ALLOWED_TABS.includes(tabId);
+    }
+
+    async function logoutUser() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {
+        // Tetap arahkan ke login meski sesi sudah kedaluwarsa.
+      }
+      window.location.href = '/login';
+    }
+
+    function openMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const menuBtn = document.getElementById('btn-mobile-menu');
+      sidebar?.classList.remove('-translate-x-full');
+      sidebar?.classList.add('translate-x-0');
+      backdrop?.classList.remove('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMobileSidebar(restoreFocus = false) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const menuBtn = document.getElementById('btn-mobile-menu');
+      sidebar?.classList.add('-translate-x-full');
+      sidebar?.classList.remove('translate-x-0');
+      backdrop?.classList.add('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && menuBtn) menuBtn.focus();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      if (sidebar && sidebar.classList.contains('-translate-x-full')) {
+        openMobileSidebar();
+      } else {
+        closeMobileSidebar(true);
+      }
+    }
+
+    function apiUrl(path) {
+      const sep = path.includes('?') ? '&' : '?';
+      return `${path}${sep}scope=${encodeURIComponent(WS_SCOPE)}`;
+    }
+
+    function applyWorkspaceLayout() {
+      document.title = WS_CFG.title || document.title;
+      const subEl = document.getElementById('ws-subtitle');
+      if (subEl) subEl.textContent = WS_CFG.subtitle || 'CV. Suka Jalan Indonesia';
+
+      const roleBadge = document.getElementById('role-badge');
+      if (roleBadge) roleBadge.textContent = WS_CFG.roleLabel || WS_CFG.role || '-';
+
+      const switcherBox = document.getElementById('ws-switcher-box');
+      if (switcherBox) {
+        const canSwitch = ALLOWED_WORKSPACES.includes('academic') && ALLOWED_WORKSPACES.includes('business');
+        switcherBox.classList.toggle('hidden', !canSwitch);
+      }
+
+      const badge = document.getElementById('ws-badge');
+      const mobileBadge = document.getElementById('mobile-ws-badge');
+      const linkBiz = document.getElementById('ws-link-business');
+      const linkAcad = document.getElementById('ws-link-academic');
+      const groupTitle = document.getElementById('nav-group-title-1');
+
+      if (IS_ACADEMIC) {
+        if (badge) {
+          badge.textContent = 'Academic (Read-Only)';
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-white text-[#0C1014]';
+        }
+        if (mobileBadge) mobileBadge.textContent = 'Academic (Read-Only)';
+        if (linkAcad) linkAcad.className = 'text-center py-1.5 px-2 rounded-md transition bg-[#FFA50A] text-[#0C1014]';
+        if (linkBiz) linkBiz.className = 'text-center py-1.5 px-2 rounded-md transition text-white/75 hover:text-white hover:bg-white/10';
+        if (groupTitle) groupTitle.textContent = 'Metode Ilmiah & Eksperimen';
+        document.getElementById('nav-label-dashboard').textContent = '6. Dashboard Hasil (Riset)';
+        document.getElementById('nav-label-understanding').textContent = '1. Data Understanding';
+        document.getElementById('nav-label-normalization').textContent = '4. Normalisasi Pola Rute';
+        document.getElementById('research-lock-banner')?.classList.remove('hidden');
+        document.getElementById('upload-invoice-box')?.classList.add('hidden');
+        document.getElementById('ov-acc-card')?.classList.remove('hidden');
+        document.getElementById('ov-review-card')?.classList.add('hidden');
+        document.getElementById('btn-open-dict')?.classList.add('hidden');
+      } else {
+        if (badge) {
+          badge.textContent = 'Business';
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFA50A] text-[#0C1014]';
+        }
+        if (mobileBadge) mobileBadge.textContent = 'Business';
+        if (linkBiz) linkBiz.className = 'text-center py-1.5 px-2 rounded-md transition bg-[#FFA50A] text-[#0C1014]';
+        if (linkAcad) linkAcad.className = 'text-center py-1.5 px-2 rounded-md transition text-white/75 hover:text-white hover:bg-white/10';
+        if (groupTitle) groupTitle.textContent = 'Operasional Mitra';
+        document.getElementById('understanding-heading').textContent = 'Kelola & Proses Invoice';
+        document.getElementById('understanding-subheading').textContent = 'Unggah nota perjalanan baru, pantau daftar faktur operasional, dan kelola dokumen.';
+        document.getElementById('research-lock-banner')?.classList.add('hidden');
+        document.getElementById('upload-invoice-box')?.classList.toggle('hidden', !WS_CFG.canWriteOperational);
+        document.getElementById('ov-acc-card')?.classList.add('hidden');
+        document.getElementById('ov-review-card')?.classList.remove('hidden');
+        document.getElementById('btn-open-dict')?.classList.toggle('hidden', !WS_CFG.canWriteOperational);
+      }
+
+      document.querySelectorAll('.nav-btn[data-workspaces]').forEach((btn) => {
+        const tabId = btn.id.replace('nav-', '');
+        const allowedWs = (btn.dataset.workspaces || '').split(',').map((s) => s.trim());
+        const show = allowedWs.includes(WS_CFG.workspace) && canAccessTab(tabId);
+        btn.classList.toggle('hidden', !show);
+      });
+
+      const dlMap = {
+        'dl-normalized-items': '/api/download/normalized_items.csv',
+        'dl-summary-rute': '/api/download/summary_rute.csv',
+        'dl-review-queue': '/api/download/review_queue.csv',
+        'dl-recon-kpi': '/api/download/summary_rekonsiliasi_kpi.csv',
+      };
+      Object.entries(dlMap).forEach(([id, path]) => {
+        const el = document.getElementById(id);
+        if (el) el.href = apiUrl(path);
+      });
+    }
+
     const fmtRp = (val) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     let cachedNormItems = [];
     let cachedReviewItems = [];
+    let cachedDocsByStem = {};
     let charts = {};
     let filtersInitialized = false;
+    let activeDetailStem = null;
+    let activeDetailImgMode = 'orig';
+    let activeDetailHasClahe = false;
+    let lastDetailModalOpener = null;
+    let lastReviewModalOpener = null;
+    let lastDictModalOpener = null;
+
+    function formatDocSourceBadge(doc) {
+      if (doc?.source === 'manual_web') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200 text-slate-800">Manual</span>`;
+      }
+      const origName = doc?.original_filename || doc?.filename || '-';
+      return `<span class="text-slate-700 break-all">${escHtml(origName)}</span>`;
+    }
+
+    function formatDocRefCell(filename, itemNo) {
+      const stem = String(filename || '').replace(/\.[^.]+$/, '');
+      const doc = cachedDocsByStem[stem];
+      const invNum = doc?.invoice_number || filename || stem;
+      const srcSub = doc
+        ? (doc.source === 'manual_web' ? 'Manual' : (doc.original_filename || doc.filename || ''))
+        : '';
+      return `
+        <div><span class="underline decoration-[#FFA50A] decoration-2 underline-offset-2 text-[#0C1014] font-semibold">${escHtml(invNum)}</span> <span class="text-slate-500">(#${escHtml(itemNo)})</span></div>
+        ${srcSub ? `<div class="text-[10px] text-slate-500 mt-0.5">${escHtml(srcSub)}</div>` : ''}
+      `;
+    }
+
+    function closeDocDetailModal() {
+      document.getElementById('doc-detail-modal')?.classList.add('hidden');
+      activeDetailStem = null;
+      if (lastDetailModalOpener && typeof lastDetailModalOpener.focus === 'function' && lastDetailModalOpener.isConnected) {
+        lastDetailModalOpener.focus();
+      }
+      lastDetailModalOpener = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const revModal = document.getElementById('review-modal');
+      if (revModal && !revModal.classList.contains('hidden')) {
+        closeReviewModal();
+        return;
+      }
+      const dictModal = document.getElementById('dict-modal');
+      if (dictModal && !dictModal.classList.contains('hidden')) {
+        closeDictModal();
+        return;
+      }
+      const detModal = document.getElementById('doc-detail-modal');
+      if (detModal && !detModal.classList.contains('hidden')) {
+        closeDocDetailModal();
+        return;
+      }
+      const sidebar = document.getElementById('app-sidebar');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+        closeMobileSidebar(true);
+      }
+    });
+
+    function setDetailImageMode(mode) {
+      if (!activeDetailStem) return;
+      if (mode === 'clahe' && !activeDetailHasClahe) mode = 'orig';
+      activeDetailImgMode = mode;
+
+      const url = mode === 'clahe'
+        ? apiUrl(`/api/image-clahe/${encodeURIComponent(activeDetailStem)}`)
+        : apiUrl(`/api/image/${encodeURIComponent(activeDetailStem)}`);
+
+      const img = document.getElementById('detail-img');
+      const link = document.getElementById('detail-img-link');
+      if (img) img.src = url;
+      if (link) link.href = url;
+
+      const btnOrig = document.getElementById('detail-btn-img-orig');
+      const btnClahe = document.getElementById('detail-btn-img-clahe');
+      if (btnOrig && btnClahe) {
+        if (mode === 'clahe') {
+          btnClahe.className = 'px-2.5 py-1 rounded-md bg-[#0C1014] text-white transition';
+          btnOrig.className = 'px-2.5 py-1 rounded-md text-slate-700 hover:text-[#0C1014] transition';
+        } else {
+          btnOrig.className = 'px-2.5 py-1 rounded-md bg-[#0C1014] text-white transition';
+          btnClahe.className = 'px-2.5 py-1 rounded-md text-slate-700 hover:text-[#0C1014] transition';
+        }
+      }
+    }
+
+    function openCurrentDetailInOcrTab() {
+      const stem = activeDetailStem;
+      closeDocDetailModal();
+      if (stem) openDocInOcrTab(stem);
+    }
+
+    async function openDocDetailModal(stem) {
+      if (!stem) return;
+      lastDetailModalOpener = document.activeElement;
+      activeDetailStem = stem;
+
+      const modal = document.getElementById('doc-detail-modal');
+      const loading = document.getElementById('detail-loading');
+      const errBox = document.getElementById('detail-error');
+      const content = document.getElementById('detail-content');
+      const techBox = document.getElementById('detail-tech-box');
+      if (techBox) techBox.open = false;
+
+      document.getElementById('detail-filename-badge').textContent = stem;
+      document.getElementById('detail-mode-badge').textContent = 'Memuat...';
+      document.getElementById('detail-subtitle').textContent = 'Mengambil pratinjau dokumen, ekstraksi OCR, dan normalisasi...';
+      document.getElementById('detail-open-ocr-btn')?.classList.toggle('hidden', !canAccessTab('ocr'));
+
+      loading.classList.remove('hidden');
+      errBox.classList.add('hidden');
+      content.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      try {
+        const res = await fetch(apiUrl(`/api/document/${encodeURIComponent(stem)}`));
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Gagal memuat detail dokumen.');
+        }
+
+        const p = data.clahe || {};
+        const meta = p._meta || {};
+        const filename = meta.filename || `${stem}.jpeg`;
+        const source = data.source || meta.source || 'ocr';
+        const isManual = source === 'manual_web';
+        const invNum = data.invoice_number || meta.invoice_number || p.invoice_number || '';
+        const origFile = isManual ? '' : (data.original_filename || meta.original_filename || filename);
+        const createdAtText = (data.created_at || meta.created_at || meta.seeded_at || '').replace('T', ' ');
+        const sourceDisplay = isManual ? 'Manual' : (origFile || '-');
+        const modeText = isManual
+          ? 'Input Manual Web'
+          : (meta.use_preprocessing === false ? 'Tanpa CLAHE' : 'Mode CLAHE');
+        const ocrSec = typeof meta.ocr_seconds === 'number' ? `${meta.ocr_seconds.toFixed(2)}s` : '-';
+        const rawItems = Array.isArray(p.items) ? p.items : [];
+        const normItems = Array.isArray(data.normalized_items) ? data.normalized_items : [];
+        const warnings = Array.isArray(p._peringatan) ? p._peringatan : [];
+
+        document.getElementById('detail-filename-badge').textContent = invNum || filename;
+        document.getElementById('detail-mode-badge').textContent = modeText;
+        document.getElementById('detail-subtitle').textContent =
+          `${p.customer || 'Pelanggan tidak tercantum'} · ${p.invoice_date || 'Tanpa tanggal'} · ${p.grand_total || '-'}`;
+        document.getElementById('detail-dataset-origin').textContent =
+          data.is_official_research ? 'Dataset Penelitian (Read-Only)' : 'Dokumen Operasional';
+
+        // Pratinjau gambar & metadata header dokumen
+        const imgLink = document.getElementById('detail-img-link');
+        const imgToggle = document.getElementById('detail-img-toggle');
+        const noImgBox = document.getElementById('detail-no-image');
+        const btnClahe = document.getElementById('detail-btn-img-clahe');
+
+        if (data.has_image === false) {
+          activeDetailHasClahe = false;
+          document.getElementById('detail-img')?.removeAttribute('src');
+          imgLink?.classList.add('hidden');
+          imgToggle?.classList.add('hidden');
+          noImgBox?.classList.remove('hidden');
+        } else {
+          activeDetailHasClahe = Boolean(data.has_clahe_preview);
+          noImgBox?.classList.add('hidden');
+          imgLink?.classList.remove('hidden');
+          imgToggle?.classList.remove('hidden');
+          if (btnClahe) {
+            btnClahe.classList.toggle('hidden', !activeDetailHasClahe);
+          }
+          setDetailImageMode('orig');
+        }
+
+        // Susun kartu ringkasan header dari hasil ekstraksi
+        const metaCards = [
+          { label: 'No. Invoice', val: invNum || '-', accent: true },
+          { label: 'Sumber / Nama File', val: sourceDisplay },
+          { label: 'Dibuat Pada', val: createdAtText || '-' },
+          { label: 'Pelanggan', val: p.customer || '-' },
+          { label: 'Tanggal Invoice', val: p.invoice_date || 'Kosong' },
+          { label: 'Grand Total', val: p.grand_total || '-', accent: true },
+          { label: 'Jumlah Item', val: `${Math.max(rawItems.length, normItems.length)} item` },
+          { label: 'Waktu OCR', val: isManual ? 'Manual (0s)' : ocrSec },
+          { label: 'Peringatan Validasi', val: `${warnings.length} peringatan` },
+        ];
+        if (p.potongan || p.dp || p.sisa) {
+          const extras = [
+            p.potongan ? `Potongan: ${p.potongan}` : '',
+            p.dp ? `DP: ${p.dp}` : '',
+            p.sisa ? `Sisa: ${p.sisa}` : '',
+          ].filter(Boolean).join(' · ');
+          metaCards.push({ label: 'Rincian Pembayaran', val: extras, span: true });
+        }
+
+        document.getElementById('detail-meta-grid').innerHTML = metaCards.map((c) => `
+          <div class="${c.span ? 'col-span-2 sm:col-span-3' : ''} bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">${escHtml(c.label)}</div>
+            <div class="text-xs font-bold mt-0.5 ${c.accent ? 'text-[#0C1014]' : 'text-slate-800'} break-words">${escHtml(c.val)}</div>
+          </div>
+        `).join('');
+
+        const warnBox = document.getElementById('detail-warnings-box');
+        if (warnings.length > 0) {
+          warnBox.classList.remove('hidden');
+          warnBox.innerHTML = `<strong>Peringatan Validasi Ekstraksi:</strong><ul class="list-disc pl-4 mt-1 space-y-0.5">${warnings.map(w => `<li>${escHtml(w)}</li>`).join('')}</ul>`;
+        } else {
+          warnBox.classList.add('hidden');
+          warnBox.innerHTML = '';
+        }
+
+        // Bandingkan atribut OCR mentah dengan hasil normalisasi per item
+        const itemsBody = document.getElementById('detail-items-body');
+        const normSummary = document.getElementById('detail-norm-summary');
+        itemsBody.innerHTML = '';
+
+        if (normItems.length > 0) {
+          const revCnt = normItems.filter(r => String(r.perlu_review).toLowerCase() === 'true').length;
+          normSummary.textContent = revCnt > 0
+            ? `${normItems.length} item · ${revCnt} perlu review`
+            : `${normItems.length} item · Tervalidasi`;
+          normSummary.className = revCnt > 0
+            ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFA50A]/25 text-[#0C1014]'
+            : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-[#0C1014] text-white';
+
+          normItems.forEach((r, i) => {
+            const idx = Math.max(0, (parseInt(r.item_no || String(i + 1), 10) || (i + 1)) - 1);
+            const rawItem = rawItems[idx] || {};
+            const rawExtraParts = [
+              rawItem.jml ? `Jml: ${rawItem.jml}` : '',
+              rawItem.harga_per_unit ? `Harga: ${rawItem.harga_per_unit}` : '',
+              rawItem.total ? `Total OCR: ${rawItem.total}` : '',
+            ].filter(Boolean).join(' · ');
+
+            const isRev = String(r.perlu_review).toLowerCase() === 'true';
+            const isManualEdit = String(r.dikoreksi_manual).toLowerCase() === 'true';
+            const statusBadge = isRev
+              ? `<span class="inline-block px-2 py-0.5 rounded bg-[#FFA50A]/25 text-[#0C1014] font-semibold">${escHtml(r.alasan_review || 'Perlu Review')}</span>`
+              : `<span class="inline-block px-2 py-0.5 rounded bg-[#0C1014] text-white font-semibold">${isManualEdit ? 'Dikoreksi manual' : 'Valid otomatis'}</span>`;
+
+            const canEdit = !IS_ACADEMIC && WS_CFG.canWriteOperational;
+            const editHtml = canEdit
+              ? `<button type="button" class="detail-edit-btn px-2.5 py-1 rounded bg-[#0C1014] hover:bg-[#FFA50A] text-white hover:text-[#0C1014] font-semibold transition">Edit</button>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">Read-Only</span>`;
+
+            const ruteRawNote = r.rute_raw && r.rute_raw !== r.koridor_rute
+              ? `<div class="text-[11px] text-slate-600 mt-0.5">Raw: ${escHtml(r.rute_raw)}</div>`
+              : '';
+            const revNote = r.catatan_koreksi_pendapatan
+              ? `<div class="text-[10px] text-amber-700 mt-0.5">${escHtml(r.catatan_koreksi_pendapatan)}</div>`
+              : '';
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 align-top';
+            tr.innerHTML = `
+              <td class="px-3 py-2.5 text-center font-semibold text-slate-500">${escHtml(r.item_no || (i + 1))}</td>
+              <td class="px-3 py-2.5 max-w-xs">
+                <div class="text-slate-800">${escHtml(r.keterangan_asli || rawItem.keterangan || '-')}</div>
+                ${rawExtraParts ? `<div class="text-[11px] text-slate-500 mt-1">${escHtml(rawExtraParts)}</div>` : ''}
+              </td>
+              <td class="px-3 py-2.5 font-semibold whitespace-nowrap text-[#0C1014]">${escHtml(r.armada || '-')}</td>
+              <td class="px-3 py-2.5">
+                <div class="font-medium text-slate-800">${escHtml(r.koridor_rute || '-')}</div>
+                ${ruteRawNote}
+                <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${escHtml(r.kategori_rute || '-')}</span>
+              </td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${escHtml(r.jenis_layanan || '-')}</td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap">${escHtml(r.durasi_hari || 0)} hr · ${escHtml(r.jumlah_unit || 0)} unit</td>
+              <td class="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                <div>${fmtRp(Number(r.total_num || 0))}</div>
+                ${revNote}
+              </td>
+              <td class="px-3 py-2.5">${statusBadge}</td>
+              <td class="px-3 py-2.5 text-center">${editHtml}</td>
+            `;
+            const editBtn = tr.querySelector('.detail-edit-btn');
+            if (editBtn) {
+              editBtn.onclick = () => openReviewModal(r);
+            }
+            itemsBody.appendChild(tr);
+          });
+        } else if (rawItems.length > 0) {
+          normSummary.textContent = `${rawItems.length} item (belum dinormalisasi)`;
+          normSummary.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
+          rawItems.forEach((rawItem, i) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 align-top';
+            tr.innerHTML = `
+              <td class="px-3 py-2.5 text-center font-semibold text-slate-500">${i + 1}</td>
+              <td class="px-3 py-2.5" colspan="5">
+                <div class="text-slate-800">${escHtml(rawItem.keterangan || '-')}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escHtml([rawItem.jml, rawItem.harga_per_unit].filter(Boolean).join(' · '))}</div>
+              </td>
+              <td class="px-3 py-2.5 text-right font-semibold whitespace-nowrap">${escHtml(rawItem.total || '-')}</td>
+              <td class="px-3 py-2.5" colspan="2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">Belum dinormalisasi</span></td>
+            `;
+            itemsBody.appendChild(tr);
+          });
+        } else {
+          normSummary.textContent = '0 item';
+          normSummary.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
+          itemsBody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">Belum ada rincian item pada dokumen ini.</td></tr>`;
+        }
+
+        document.getElementById('detail-raw-text').textContent =
+          p.raw_text || '(Teks raw OCR tidak tersedia, mis. invoice dibuat manual)';
+        const displayObj = { ...p };
+        delete displayObj.raw_text;
+        document.getElementById('detail-json').textContent = JSON.stringify(displayObj, null, 2);
+
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+        modal.querySelector('button[aria-label="Tutup dialog"]')?.focus();
+      } catch (err) {
+        loading.classList.add('hidden');
+        errBox.textContent = `Gagal memuat detail invoice: ${err.message}`;
+        errBox.classList.remove('hidden');
+      }
+    }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      const targetSec = document.getElementById(`tab-${tabId}`);
+      if (targetSec) targetSec.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-[#FFA50A]', 'text-[#0C1014]', 'font-semibold');
         btn.classList.add('text-white/80', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+        btn.removeAttribute('aria-current');
       });
       const active = document.getElementById(`nav-${tabId}`);
-      active.classList.add('bg-[#FFA50A]', 'text-[#0C1014]', 'font-semibold');
-      active.classList.remove('text-white/80', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+      if (active) {
+        active.classList.add('bg-[#FFA50A]', 'text-[#0C1014]', 'font-semibold');
+        active.classList.remove('text-white/80', 'hover:bg-white/10', 'hover:text-white', 'font-medium');
+        active.setAttribute('aria-current', 'page');
+      }
+      closeMobileSidebar(false);
     }
 
     function openDocInOcrTab(stem) {
+      if (!canAccessTab('ocr')) return;
       switchTab('ocr');
-      document.getElementById('ocr-doc-select').value = stem;
+      const select = document.getElementById('ocr-doc-select');
+      if (select) {
+        const hasOpt = Array.from(select.options).some(opt => opt.value === stem);
+        if (!hasOpt && stem) {
+          const opt = document.createElement('option');
+          opt.value = stem;
+          opt.textContent = stem;
+          select.appendChild(opt);
+        }
+        select.value = stem;
+      }
       loadDocumentDetail(stem);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function loadOverviewAndDocs() {
       const [ovRes, docRes] = await Promise.all([
-        fetch('/api/overview'),
-        fetch('/api/documents')
+        fetch(apiUrl('/api/overview')),
+        fetch(apiUrl('/api/documents'))
       ]);
       const ov = await ovRes.json();
       const docData = await docRes.json();
@@ -1028,15 +1817,24 @@
       document.getElementById('ov-docs').textContent = ov.total_documents;
       document.getElementById('ov-items').textContent = ov.total_items;
       document.getElementById('ov-acc').textContent = `${ov.clahe_row_all_match}%`;
-      document.getElementById('ov-rev').textContent = fmtRp(ov.total_item_revenue);
+      const ovRevEl = document.getElementById('ov-review');
+      if (ovRevEl) ovRevEl.textContent = ov.review_items ?? 0;
+      document.getElementById('ov-rev').textContent = fmtRp(ov.kpi_total_tagihan_faktur ?? ov.total_item_revenue);
+      const ovTransSub = document.getElementById('ov-rev-transport');
+      if (ovTransSub) {
+        ovTransSub.textContent = `Pendapatan Jasa Transportasi: ${fmtRp(ov.kpi_pendapatan_jasa_transportasi ?? 0)}`;
+      }
 
       cachedDocuments = docData.documents || [];
+      cachedDocsByStem = {};
       const select = document.getElementById('ocr-doc-select');
       select.innerHTML = '';
       cachedDocuments.forEach((d) => {
+        cachedDocsByStem[d.stem] = d;
         const opt = document.createElement('option');
         opt.value = d.stem;
-        opt.textContent = `${d.filename} — ${d.customer || 'Tanpa Customer'}`;
+        const srcText = d.source === 'manual_web' ? 'Manual' : (d.original_filename || d.filename);
+        opt.textContent = `${d.invoice_number ? d.invoice_number + ' · ' : ''}${srcText} | ${d.customer || 'Tanpa Customer'}`;
         select.appendChild(opt);
       });
 
@@ -1056,12 +1854,13 @@
 
       const filtered = cachedDocuments.filter((d) => {
         if (!q) return true;
-        const hay = `${d.filename || ''} ${d.customer || ''} ${d.invoice_date || ''} ${d.grand_total || ''}`.toLowerCase();
+        const srcWord = d.source === 'manual_web' ? 'manual' : `ocr ${d.original_filename || ''}`;
+        const hay = `${d.invoice_number || ''} ${srcWord} ${d.filename || ''} ${d.customer || ''} ${d.invoice_date || ''} ${d.grand_total || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada dokumen yang cocok dengan pencarian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada dokumen yang cocok dengan pencarian.</td></tr>`;
         return;
       }
 
@@ -1070,25 +1869,50 @@
           ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFA50A]/20 text-[#0C1014]">${d.warning_count}</span>`
           : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#0C1014] text-white">0</span>`;
 
+        const claheTag = (d.source !== 'manual_web' && d.use_preprocessing === false)
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Tanpa CLAHE</span>`
+          : '';
+        const invLabel = d.invoice_number || d.stem;
+        const sourceHtml = formatDocSourceBadge(d);
+        const deleteLabel = d.invoice_number || (d.source === 'manual_web' ? 'Invoice Manual' : (d.original_filename || d.filename));
+
+        const delBtnHtml = d.can_delete
+          ? `<button class="delete-doc-btn px-2.5 py-1 rounded text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Hapus</button>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">Terkunci</span>`;
+        const actionHtml = `<div class="inline-flex items-center justify-center gap-1.5">
+          <button type="button" class="detail-doc-btn px-2.5 py-1 rounded text-xs font-semibold bg-[#0C1014] text-white hover:bg-[#FFA50A] hover:text-[#0C1014] transition">Detail</button>
+          ${delBtnHtml}
+        </div>`;
+
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#FFA50A]/10 cursor-pointer transition';
-        tr.onclick = () => openDocInOcrTab(d.stem);
+        tr.title = 'Klik untuk melihat Detail Penelusuran Invoice';
+        tr.onclick = () => openDocDetailModal(d.stem);
         tr.innerHTML = `
-          <td class="px-4 py-2.5 font-semibold text-[#0C1014] underline decoration-[#FFA50A] decoration-2 underline-offset-2">${d.filename}</td>
-          <td class="px-4 py-2.5">${d.customer || '-'}</td>
-          <td class="px-4 py-2.5 text-slate-600">${d.invoice_date || '<span class="text-rose-500">Kosong</span>'}</td>
+          <td class="px-4 py-2.5 font-semibold text-[#0C1014] whitespace-nowrap"><span class="underline decoration-[#FFA50A] decoration-2 underline-offset-2">${escHtml(invLabel)}</span>${claheTag}</td>
+          <td class="px-4 py-2.5 text-xs">${sourceHtml}</td>
+          <td class="px-4 py-2.5">${escHtml(d.customer || '-')}</td>
+          <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">${d.invoice_date ? escHtml(d.invoice_date) : '<span class="text-rose-700 font-medium">Kosong</span>'}</td>
           <td class="px-4 py-2.5 text-right">${d.item_count}</td>
-          <td class="px-4 py-2.5 text-right font-medium">${d.grand_total || '-'}</td>
+          <td class="px-4 py-2.5 text-right font-medium whitespace-nowrap">${escHtml(d.grand_total || '-')}</td>
           <td class="px-4 py-2.5 text-right text-slate-500">${d.ocr_seconds}s</td>
           <td class="px-4 py-2.5 text-center">${badge}</td>
-          <td class="px-4 py-2.5 text-center">
-            <button class="delete-doc-btn px-2.5 py-1 rounded text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Hapus</button>
-          </td>
+          <td class="px-4 py-2.5 text-center">${actionHtml}</td>
         `;
-        tr.querySelector('.delete-doc-btn').onclick = (e) => {
-          e.stopPropagation();
-          deleteDocument(d.stem, d.filename);
-        };
+        const detailBtn = tr.querySelector('.detail-doc-btn');
+        if (detailBtn) {
+          detailBtn.onclick = (e) => {
+            e.stopPropagation();
+            openDocDetailModal(d.stem);
+          };
+        }
+        const delBtn = tr.querySelector('.delete-doc-btn');
+        if (delBtn) {
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteDocument(d.stem, deleteLabel);
+          };
+        }
         tbody.appendChild(tr);
       });
     }
@@ -1099,7 +1923,7 @@
       }
       const statusBox = document.getElementById('upload-status');
       try {
-        const res = await fetch(`/api/document/${encodeURIComponent(stem)}`, { method: 'DELETE' });
+        const res = await fetch(apiUrl(`/api/document/${encodeURIComponent(stem)}`), { method: 'DELETE' });
         const body = await res.json();
         if (!res.ok) {
           throw new Error(body.detail || 'Gagal menghapus dokumen.');
@@ -1109,53 +1933,221 @@
         filtersInitialized = false;
         await loadOverviewAndDocs();
         await loadDashboard();
+        await loadNextInvoiceNumberPreview();
       } catch (err) {
         statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
         statusBox.textContent = `Gagal menghapus: ${err.message}`;
       }
     }
 
+    function _renderSingleOcrPanel(payload, rawId, jsonId, warnId, metaId) {
+      const p = payload || {};
+      const meta = p._meta || {};
+      const metaEl = document.getElementById(metaId);
+      if (metaEl) {
+        const sec = typeof meta.ocr_seconds === 'number' ? `${meta.ocr_seconds.toFixed(2)}s` : '-';
+        const itemsCnt = Array.isArray(p.items) ? p.items.length : 0;
+        metaEl.textContent = `${sec} · ${itemsCnt} item`;
+      }
+      const rawEl = document.getElementById(rawId);
+      if (rawEl) rawEl.textContent = p.raw_text || '';
+
+      const warnings = p._peringatan || [];
+      const wBox = document.getElementById(warnId);
+      if (wBox) {
+        if (warnings.length > 0) {
+          wBox.classList.remove('hidden');
+          wBox.innerHTML = `<strong>Peringatan Validasi:</strong><ul class="list-disc pl-4 mt-1">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+        } else {
+          wBox.classList.add('hidden');
+        }
+      }
+
+      const displayObj = { ...p };
+      delete displayObj.raw_text;
+      const jsonEl = document.getElementById(jsonId);
+      if (jsonEl) jsonEl.textContent = JSON.stringify(displayObj, null, 2);
+    }
+
+    function _renderOcrComparisonTable(clahe, noClahe) {
+      const body = document.getElementById('ocr-diff-body');
+      const badge = document.getElementById('ocr-diff-badge');
+      if (!body || !badge) return;
+      body.innerHTML = '';
+
+      if (!noClahe) {
+        badge.textContent = 'Hanya Mode Tunggal';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-500">Data pembanding Tanpa CLAHE tidak tersedia untuk dokumen ini.</td></tr>`;
+        return;
+      }
+
+      const rows = [
+        ['Customer', clahe.customer || '', noClahe.customer || ''],
+        ['Tanggal Invoice', clahe.invoice_date || '', noClahe.invoice_date || ''],
+        ['Grand Total', clahe.grand_total || '', noClahe.grand_total || ''],
+        ['Potongan', clahe.potongan || '', noClahe.potongan || ''],
+        ['DP', clahe.dp || '', noClahe.dp || ''],
+        ['Sisa', clahe.sisa || '', noClahe.sisa || ''],
+      ];
+
+      const cItems = Array.isArray(clahe.items) ? clahe.items : [];
+      const nItems = Array.isArray(noClahe.items) ? noClahe.items : [];
+      const maxLen = Math.max(cItems.length, nItems.length);
+      for (let i = 0; i < maxLen; i++) {
+        const ci = cItems[i] || {};
+        const ni = nItems[i] || {};
+        rows.push([`Item #${i + 1} · Keterangan`, ci.keterangan || '', ni.keterangan || '']);
+        rows.push([`Item #${i + 1} · Jml`, ci.jml || '', ni.jml || '']);
+        rows.push([`Item #${i + 1} · Harga/Unit`, ci.harga_per_unit || '', ni.harga_per_unit || '']);
+        rows.push([`Item #${i + 1} · Total`, ci.total || '', ni.total || '']);
+      }
+
+      let diffCount = 0;
+      rows.forEach(([label, vClahe, vNoClahe]) => {
+        const same = String(vClahe).trim() === String(vNoClahe).trim();
+        if (!same) diffCount += 1;
+        const tr = document.createElement('tr');
+        tr.className = same ? '' : 'bg-[#FFA50A]/10';
+        tr.innerHTML = `
+          <td class="px-4 py-2 font-semibold text-[#0C1014] whitespace-nowrap">${label}</td>
+          <td class="px-4 py-2 ${same ? 'text-slate-700' : 'font-semibold text-[#0C1014]'}">${vClahe || '<span class="text-slate-600">(kosong)</span>'}</td>
+          <td class="px-4 py-2 ${same ? 'text-slate-700' : 'font-semibold text-rose-700'}">${vNoClahe || '<span class="text-slate-600">(kosong)</span>'}</td>
+          <td class="px-4 py-2 text-center whitespace-nowrap">
+            ${same
+              ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Sama</span>'
+              : '<span class="px-2 py-0.5 rounded bg-[#FFA50A] text-[#0C1014] font-bold">BERBEDA</span>'}
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+      if (diffCount === 0) {
+        badge.textContent = `Semua ${rows.length} atribut identik`;
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = `${diffCount} perbedaan dari ${rows.length} atribut`;
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFA50A] text-[#0C1014]';
+      }
+    }
+
     async function loadDocumentDetail(stem) {
-      document.getElementById('img-original').src = `/api/image/${stem}`;
-      document.getElementById('img-clahe').src = `/api/image-clahe/${stem}`;
-      const res = await fetch(`/api/document/${stem}`);
+      const res = await fetch(apiUrl(`/api/document/${encodeURIComponent(stem)}`));
       const data = await res.json();
 
+      const imgOrig = document.getElementById('img-original');
+      const imgNoClahe = document.getElementById('img-no-clahe');
+      const imgClahe = document.getElementById('img-clahe');
+      const imagesGrid = document.getElementById('ocr-images-grid');
+      const manualNote = document.getElementById('manual-invoice-note');
       const noteEl = document.getElementById('clahe-note');
-      if (!data.has_clahe_preview) {
-        document.getElementById('clahe-note-python').textContent = data.server_python || '-';
-        document.getElementById('clahe-note-error').textContent = data.cv2_error || 'tidak diketahui';
-        noteEl.classList.remove('hidden');
-      } else {
+
+      if (data.has_image === false) {
+        imgOrig.removeAttribute('src');
+        if (imgNoClahe) imgNoClahe.removeAttribute('src');
+        imgClahe.removeAttribute('src');
+        imagesGrid.classList.add('hidden');
         noteEl.classList.add('hidden');
+        manualNote.classList.remove('hidden');
+      } else {
+        manualNote.classList.add('hidden');
+        imagesGrid.classList.remove('hidden');
+        const origUrl = apiUrl(`/api/image/${encodeURIComponent(stem)}`);
+        imgOrig.src = origUrl;
+        if (imgNoClahe) imgNoClahe.src = origUrl;
+        imgClahe.src = apiUrl(`/api/image-clahe/${encodeURIComponent(stem)}`);
+        if (!data.has_clahe_preview) {
+          document.getElementById('clahe-note-python').textContent = data.server_python || '-';
+          document.getElementById('clahe-note-error').textContent = data.cv2_error || 'tidak diketahui';
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
       }
 
       const clahe = data.clahe || {};
-      document.getElementById('ocr-raw-text').textContent = clahe.raw_text || '';
+      const noClahe = data.no_clahe || null;
+      _renderSingleOcrPanel(clahe, 'ocr-raw-clahe', 'ocr-json-clahe', 'ocr-warnings-clahe', 'ocr-meta-clahe');
 
-      const warnings = clahe._peringatan || [];
-      const wBox = document.getElementById('ocr-warnings-box');
-      if (warnings.length > 0) {
-        wBox.classList.remove('hidden');
-        wBox.innerHTML = `<strong>Peringatan Validasi:</strong><ul class="list-disc pl-4 mt-1">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+      const noClaheContent = document.getElementById('ocr-noclahe-content');
+      const noClaheEmpty = document.getElementById('ocr-noclahe-empty');
+      if (noClahe) {
+        noClaheContent?.classList.remove('hidden');
+        noClaheEmpty?.classList.add('hidden');
+        _renderSingleOcrPanel(noClahe, 'ocr-raw-noclahe', 'ocr-json-noclahe', 'ocr-warnings-noclahe', 'ocr-meta-noclahe');
       } else {
-        wBox.classList.add('hidden');
+        noClaheContent?.classList.add('hidden');
+        noClaheEmpty?.classList.remove('hidden');
+        document.getElementById('ocr-meta-noclahe').textContent = 'Tidak tersedia';
       }
 
-      const displayObj = { ...clahe };
-      delete displayObj.raw_text;
-      document.getElementById('ocr-parsed-json').textContent = JSON.stringify(displayObj, null, 2);
+      _renderOcrComparisonTable(clahe, noClahe);
     }
 
     async function loadEvaluation() {
       const res = await fetch('/api/evaluation');
       const data = await res.json();
 
+      const noteBox = document.getElementById('eval-methodology-note');
+      if (noteBox) {
+        const ds = data.official_dataset || {};
+        const dl = data.document_level || {};
+        const excl = (data.excluded_empty_fields || []).map(x => `${x.label} (${x.gt_terisi}/${x.total_rows})`).join(', ');
+        noteBox.innerHTML = `
+          <strong>Dataset Resmi:</strong> ${ds.documents || 31} dokumen (${ds.rows || 96} baris).
+          <strong>Doc All-Match (N=${dl.total_documents || 31}):</strong> CLAHE ${dl.clahe_full_match_docs ?? '-'}/${dl.total_documents || 31} (${dl.clahe_full_match_pct ?? '-'}%) vs Tanpa CLAHE ${dl.no_clahe_full_match_docs ?? '-'}/${dl.total_documents || 31} (${dl.no_clahe_full_match_pct ?? '-'}%).
+          ${excl ? `<span class="text-slate-500">&middot; Atribut <code>${excl}</code> dikecualikan karena 0% terisi di Ground Truth; tanda <code>*</code> menandakan sampel terbatas (&lt;25% terisi).</span>` : ''}
+        `;
+      }
+
+      const dl = data.document_level || {};
+      const totDocs = dl.total_documents || 31;
+      const cDocOk = dl.clahe_full_match_docs ?? 0;
+      const nDocOk = dl.no_clahe_full_match_docs ?? 0;
+      const cDocPct = dl.clahe_full_match_pct ?? 0;
+      const nDocPct = dl.no_clahe_full_match_pct ?? 0;
+      const docPctDelta = (cDocPct - nDocPct).toFixed(2);
+      const docCntDelta = cDocOk - nDocOk;
+
+      document.getElementById('eval-doc-clahe').textContent = `${cDocPct.toFixed(2)}%`;
+      document.getElementById('eval-doc-clahe-sub').textContent = `${cDocOk}/${totDocs} dokumen cocok penuh`;
+      document.getElementById('eval-doc-noclahe').textContent = `${nDocPct.toFixed(2)}%`;
+      document.getElementById('eval-doc-noclahe-sub').textContent = `${nDocOk}/${totDocs} dokumen cocok penuh`;
+      document.getElementById('eval-doc-diff').textContent = `${Number(docPctDelta) > 0 ? '+' : ''}${docPctDelta}%`;
+      document.getElementById('eval-doc-diff-sub').textContent = `${docCntDelta >= 0 ? '+' : ''}${docCntDelta} dokumen dibanding Tanpa CLAHE`;
+
+      const t = data.timing || {};
+      const tc = t.clahe || {};
+      const tn = t.no_clahe || {};
+      document.getElementById('eval-time-clahe').textContent = tc.avg ? `${tc.avg.toFixed(2)} detik/nota` : '-';
+      document.getElementById('eval-time-clahe-range').textContent = tc.docs ? `Min ${tc.min}s · Maks ${tc.max}s (${tc.docs} nota uji)` : '-';
+      document.getElementById('eval-time-noclahe').textContent = tn.avg ? `${tn.avg.toFixed(2)} detik/nota` : '-';
+      document.getElementById('eval-time-noclahe-range').textContent = tn.docs ? `Min ${tn.min}s · Maks ${tn.max}s (${tn.docs} nota uji)` : '-';
+      if (typeof t.diff_sec === 'number' && (tc.avg || tn.avg)) {
+        const faster = t.diff_sec >= 0;
+        document.getElementById('eval-time-diff').textContent = faster
+          ? `Lebih cepat ${Math.abs(t.diff_sec).toFixed(2)}s`
+          : `Lebih lambat ${Math.abs(t.diff_sec).toFixed(2)}s`;
+        document.getElementById('eval-time-diff-sub').textContent = faster
+          ? `CLAHE ~${Math.abs(t.faster_pct)}% lebih cepat per nota`
+          : `Selisih ~${Math.abs(t.faster_pct)}% per nota`;
+      }
+
+      const chartRows = [...(data.comparison || [])];
+      const docMatchRow = {
+        key: 'doc_all_match',
+        label: `Document All Match (N=${totDocs})`,
+        clahe: cDocPct,
+        no_clahe: nDocPct,
+      };
+      const insertAt = chartRows.findIndex(r => r.key === 'row_all_match') >= 0 ? 1 : 0;
+      chartRows.splice(insertAt, 0, docMatchRow);
+
       const tbody = document.getElementById('eval-table-body');
       tbody.innerHTML = '';
-      data.comparison.forEach(row => {
+      chartRows.forEach(row => {
         const delta = (row.clahe - row.no_clahe).toFixed(2);
-        const deltaColor = delta > 0 ? 'text-[#FFA50A] font-bold' : (delta < 0 ? 'text-rose-600' : 'text-slate-500');
+        const deltaColor = delta > 0 ? 'text-[#B45309] font-bold' : (delta < 0 ? 'text-rose-700 font-semibold' : 'text-slate-600');
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="px-2.5 py-2 font-medium text-[#0C1014]">${row.label}</td>
@@ -1170,10 +2162,10 @@
       charts.eval = new Chart(document.getElementById('evalChart'), {
         type: 'bar',
         data: {
-          labels: data.comparison.map(r => r.label),
+          labels: chartRows.map(r => r.label),
           datasets: [
-            { label: 'CLAHE (%)', data: data.comparison.map(r => r.clahe), backgroundColor: '#FFA50A' },
-            { label: 'Tanpa CLAHE (%)', data: data.comparison.map(r => r.no_clahe), backgroundColor: '#0C1014' },
+            { label: 'CLAHE (%)', data: chartRows.map(r => r.clahe), backgroundColor: '#FFA50A' },
+            { label: 'Tanpa CLAHE (%)', data: chartRows.map(r => r.no_clahe), backgroundColor: '#0C1014' },
           ],
         },
         options: {
@@ -1247,34 +2239,46 @@
         return;
       }
       rows.forEach(r => {
+        const stem = String(r.filename || '').replace(/\.[^.]+$/, '');
         const isRev = String(r.perlu_review).toLowerCase() === 'true';
         const isManual = String(r.dikoreksi_manual).toLowerCase() === 'true';
         const statusBadge = isRev
-          ? `<span class="px-2 py-0.5 rounded bg-[#FFA50A]/25 text-[#0C1014] font-semibold">${r.alasan_review || 'Perlu Review'}</span>`
+          ? `<span class="px-2 py-0.5 rounded bg-[#FFA50A]/25 text-[#0C1014] font-semibold">${escHtml(r.alasan_review || 'Perlu Review')}</span>`
           : `<span class="px-2 py-0.5 rounded bg-[#0C1014] text-white font-semibold">${isManual ? 'Dikoreksi manual' : 'Valid otomatis'}</span>`;
+        const editBtnHtml = IS_ACADEMIC
+          ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">Read-Only</span>`
+          : `<button class="edit-row-btn px-2.5 py-1 rounded bg-[#0C1014] hover:bg-[#FFA50A] text-white hover:text-[#0C1014] font-semibold transition">Edit</button>`;
+        const fileCellHtml = formatDocRefCell(r.filename, r.item_no);
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50';
+        tr.className = 'hover:bg-[#FFA50A]/10 cursor-pointer transition';
+        tr.title = 'Klik untuk membuka Detail Penelusuran Invoice';
+        tr.onclick = () => openDocDetailModal(stem);
         tr.innerHTML = `
-          <td class="px-3 py-2 font-medium whitespace-nowrap">${r.filename} (#${r.item_no})</td>
-          <td class="px-3 py-2 text-slate-600 max-w-xs">${r.keterangan_asli}</td>
-          <td class="px-3 py-2 font-semibold">${r.armada}</td>
-          <td class="px-3 py-2">${r.koridor_rute}</td>
-          <td class="px-3 py-2">${r.kategori_rute}</td>
-          <td class="px-3 py-2">${r.jenis_layanan}</td>
-          <td class="px-3 py-2 text-right">${r.durasi_hari} hr</td>
-          <td class="px-3 py-2 text-right">${r.jumlah_unit}</td>
+          <td class="px-3 py-2 font-medium whitespace-nowrap">${fileCellHtml}</td>
+          <td class="px-3 py-2 text-slate-600 max-w-xs">${escHtml(r.keterangan_asli)}</td>
+          <td class="px-3 py-2 font-semibold">${escHtml(r.armada)}</td>
+          <td class="px-3 py-2">${escHtml(r.koridor_rute)}</td>
+          <td class="px-3 py-2">${escHtml(r.kategori_rute)}</td>
+          <td class="px-3 py-2">${escHtml(r.jenis_layanan)}</td>
+          <td class="px-3 py-2 text-right">${escHtml(r.durasi_hari)} hr</td>
+          <td class="px-3 py-2 text-right">${escHtml(r.jumlah_unit)}</td>
           <td class="px-3 py-2">${statusBadge}</td>
-          <td class="px-3 py-2 text-center">
-            <button class="edit-row-btn px-2.5 py-1 rounded bg-[#0C1014] hover:bg-[#FFA50A] text-white hover:text-[#0C1014] font-semibold transition">Edit</button>
-          </td>
+          <td class="px-3 py-2 text-center">${editBtnHtml}</td>
         `;
-        tr.querySelector('.edit-row-btn').onclick = () => openReviewModal(r);
+        const editBtn = tr.querySelector('.edit-row-btn');
+        if (editBtn) {
+          editBtn.onclick = (e) => {
+            e.stopPropagation();
+            openReviewModal(r);
+          };
+        }
         tbody.appendChild(tr);
       });
     }
 
     function openReviewModal(row) {
-      document.getElementById('modal-subtitle').textContent = `${row.filename} — Item #${row.item_no}`;
+      lastReviewModalOpener = document.activeElement;
+      document.getElementById('modal-subtitle').textContent = `${row.filename} | Item #${row.item_no}`;
       document.getElementById('modal-ket-asli').textContent = `Keterangan OCR: ${row.keterangan_asli}`;
       document.getElementById('edit-filename').value = row.filename;
       document.getElementById('edit-item-no').value = row.item_no;
@@ -1289,10 +2293,15 @@
       document.getElementById('edit-perlu-review').checked = false;
       document.getElementById('edit-alasan').value = row.alasan_review || '';
       document.getElementById('review-modal').classList.remove('hidden');
+      document.getElementById('edit-bulan')?.focus();
     }
 
     function closeReviewModal() {
       document.getElementById('review-modal').classList.add('hidden');
+      if (lastReviewModalOpener && typeof lastReviewModalOpener.focus === 'function' && lastReviewModalOpener.isConnected) {
+        lastReviewModalOpener.focus();
+      }
+      lastReviewModalOpener = null;
     }
 
     async function submitReviewEdit(event) {
@@ -1315,7 +2324,7 @@
           perlu_review: document.getElementById('edit-perlu-review').checked,
           alasan_review: document.getElementById('edit-alasan').value,
         };
-        const res = await fetch('/api/review/update', {
+        const res = await fetch(apiUrl('/api/review/update'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -1329,6 +2338,9 @@
         await loadOverviewAndDocs();
         await loadDashboard();
         toggleNormView(currentNormMode);
+        if (activeDetailStem && !document.getElementById('doc-detail-modal')?.classList.contains('hidden')) {
+          await openDocDetailModal(activeDetailStem);
+        }
       } catch (err) {
         alert(err.message);
       } finally {
@@ -1348,15 +2360,17 @@
       }
 
       const file = input.files[0];
+      const useClahe = (document.getElementById('upload-clahe-mode')?.value ?? 'true') === 'true';
+      const modeLabel = useClahe ? 'CLAHE + PaddleOCR' : 'Tanpa CLAHE + PaddleOCR';
 
       btn.disabled = true;
       btn.textContent = 'Memproses OCR...';
       statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-800';
-      statusBox.textContent = 'Sedang menjalankan CLAHE + PaddleOCR + Normalisasi Pola Rute... (estimasi ~45-90 detik untuk 1 gambar)';
+      statusBox.textContent = `Sedang menjalankan ${modeLabel} + Normalisasi Pola Rute... (estimasi ~45-90 detik untuk 1 gambar)`;
 
       try {
-        // Kirim gambar sebagai raw body (tanpa multipart) + nama file lewat query string.
-        const res = await fetch(`/api/upload-invoice?filename=${encodeURIComponent(file.name)}`, {
+        // Kirim biner gambar sebagai raw body karena parameter dikirim lewat query string.
+        const res = await fetch(`/api/upload-invoice?filename=${encodeURIComponent(file.name)}&use_clahe=${useClahe}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' },
           body: file,
@@ -1366,15 +2380,20 @@
           throw new Error(body.detail || 'Gagal memproses invoice.');
         }
         const r = body.result;
+        const doneMode = r.use_preprocessing === false ? 'Tanpa CLAHE' : 'Mode CLAHE';
+        const invLabel = r.invoice_number || r.filename;
+        const origFileLabel = r.original_filename || r.filename;
         statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014] flex flex-wrap items-center justify-between gap-2';
         statusBox.innerHTML = `
-          <span><strong>Berhasil!</strong> <code>${r.filename}</code> selesai diproses (${r.ocr_seconds}s OCR, ${r.item_count} item, ${r.warning_count} peringatan). Data &amp; grafik dashboard telah diperbarui.</span>
-          <button onclick="openDocInOcrTab('${r.stem}')" class="px-2.5 py-1 rounded bg-[#0C1014] text-[#FFA50A] font-semibold hover:bg-[#0C1014]/85">Lihat Hasil OCR</button>
+          <span><strong>Berhasil!</strong> <strong>${escHtml(invLabel)}</strong> (file: <code>${escHtml(origFileLabel)}</code>) selesai diproses (${doneMode}, ${r.ocr_seconds}s OCR, ${r.item_count} item, ${r.warning_count} peringatan). Data &amp; grafik dashboard telah diperbarui.</span>
+          <button onclick="openDocDetailModal('${escHtml(r.stem)}')" class="px-2.5 py-1 rounded bg-[#0C1014] text-[#FFA50A] font-semibold hover:bg-[#0C1014]/85">Lihat Detail &amp; Normalisasi</button>
         `;
         input.value = '';
         filtersInitialized = false;
         await loadOverviewAndDocs();
         await loadDashboard();
+        await loadNextInvoiceNumberPreview();
+        await openDocDetailModal(r.stem);
       } catch (err) {
         statusBox.className = 'text-xs px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
         statusBox.textContent = `Gagal: ${err.message}`;
@@ -1388,7 +2407,12 @@
       const baseRows = currentNormMode === 'review' ? cachedReviewItems : cachedNormItems;
       const q = (document.getElementById('norm-search-input')?.value || '').trim().toLowerCase();
       const filtered = !q ? baseRows : baseRows.filter((r) => {
-        const hay = `${r.filename || ''} ${r.keterangan_asli || ''} ${r.armada || ''} ${r.koridor_rute || ''} ${r.kategori_rute || ''} ${r.jenis_layanan || ''} ${r.alasan_review || ''}`.toLowerCase();
+        const stem = String(r.filename || '').replace(/\.[^.]+$/, '');
+        const doc = cachedDocsByStem[stem];
+        const srcExtra = doc
+          ? `${doc.invoice_number || ''} ${doc.source === 'manual_web' ? 'manual' : (doc.original_filename || '')}`
+          : '';
+        const hay = `${srcExtra} ${r.filename || ''} ${r.keterangan_asli || ''} ${r.armada || ''} ${r.koridor_rute || ''} ${r.kategori_rute || ''} ${r.jenis_layanan || ''} ${r.alasan_review || ''}`.toLowerCase();
         return hay.includes(q);
       });
       renderNormTable(filtered);
@@ -1420,7 +2444,7 @@
       const kat = document.getElementById('filter-kategori').value || 'ALL';
       const arm = document.getElementById('filter-armada').value || 'ALL';
 
-      const params = new URLSearchParams({ bulan, kategori_rute: kat, armada: arm });
+      const params = new URLSearchParams({ bulan, kategori_rute: kat, armada: arm, scope: WS_SCOPE });
       const res = await fetch(`/api/route-analysis?${params.toString()}`);
       const data = await res.json();
 
@@ -1444,7 +2468,9 @@
         cachedReviewItems = data.review_queue;
         document.getElementById('btn-norm-review').textContent = `Antrean Review (${cachedReviewItems.length})`;
         applyNormFilter();
-        loadEda();
+        if (IS_ACADEMIC && WS_CFG.canViewResearch) {
+          loadEda();
+        }
         filtersInitialized = true;
       }
 
@@ -1452,8 +2478,12 @@
       document.getElementById('kpi-items').textContent = data.kpis.total_items || 0;
       document.getElementById('kpi-units').textContent = data.kpis.total_units || 0;
       document.getElementById('kpi-rev').textContent = fmtRp(data.kpis.total_revenue || 0);
+      const fakturSub = document.getElementById('kpi-rev-faktur-sub');
+      if (fakturSub) {
+        const totFaktur = data.kpis.unfiltered_kpi_total_tagihan_faktur || 0;
+        fakturSub.textContent = totFaktur ? `Total Tagihan Faktur (keseluruhan): ${fmtRp(totFaktur)}` : '';
+      }
 
-      // Route Chart (Top 8)
       const topRoutes = data.by_route.slice(0, 8);
       if (charts.route) charts.route.destroy();
       charts.route = new Chart(document.getElementById('routeChart'), {
@@ -1475,7 +2505,6 @@
         }
       });
 
-      // Armada Chart
       if (charts.armada) charts.armada.destroy();
       charts.armada = new Chart(document.getElementById('armadaChart'), {
         type: 'bar',
@@ -1488,7 +2517,6 @@
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
       });
 
-      // Service Chart
       if (charts.service) charts.service.destroy();
       charts.service = new Chart(document.getElementById('serviceChart'), {
         type: 'doughnut',
@@ -1502,7 +2530,6 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // Month Chart
       if (charts.month) charts.month.destroy();
       charts.month = new Chart(document.getElementById('monthChart'), {
         type: 'line',
@@ -1521,7 +2548,6 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // Matrix Table
       const mHead = document.getElementById('matrix-head');
       const mBody = document.getElementById('matrix-body');
       mHead.innerHTML = '';
@@ -1537,7 +2563,6 @@
         });
       }
 
-      // Tabel Invoice Terfilter
       renderFilteredInvoicesTable(data.filtered_items || []);
     }
 
@@ -1559,9 +2584,10 @@
         const stem = String(r.filename || '').replace(/\.[^.]+$/, '');
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#FFA50A]/10 cursor-pointer transition';
-        tr.onclick = () => openDocInOcrTab(stem);
+        tr.title = 'Klik untuk membuka Detail Penelusuran Invoice';
+        tr.onclick = () => openDocDetailModal(stem);
         tr.innerHTML = `
-          <td class="px-3 py-2 font-semibold text-[#0C1014] whitespace-nowrap underline decoration-[#FFA50A] decoration-2 underline-offset-2">${r.filename} (#${r.item_no})</td>
+          <td class="px-3 py-2 whitespace-nowrap">${formatDocRefCell(r.filename, r.item_no)}</td>
           <td class="px-3 py-2 whitespace-nowrap text-slate-600">${r.bulan || '-'}</td>
           <td class="px-3 py-2">${r.customer || '-'}</td>
           <td class="px-3 py-2 font-semibold whitespace-nowrap">${r.armada || '-'}</td>
@@ -1576,13 +2602,19 @@
     }
 
     function openDictModal() {
+      lastDictModalOpener = document.activeElement;
       document.getElementById('dict-status').classList.add('hidden');
       document.getElementById('dict-modal').classList.remove('hidden');
       loadDictionary();
+      document.getElementById('dict-armada-input')?.focus();
     }
 
     function closeDictModal() {
       document.getElementById('dict-modal').classList.add('hidden');
+      if (lastDictModalOpener && typeof lastDictModalOpener.focus === 'function' && lastDictModalOpener.isConnected) {
+        lastDictModalOpener.focus();
+      }
+      lastDictModalOpener = null;
     }
 
     function showDictStatus(msg, isError = false) {
@@ -1594,7 +2626,7 @@
     }
 
     async function loadDictionary() {
-      const res = await fetch('/api/dictionary');
+      const res = await fetch(apiUrl('/api/dictionary'));
       const data = await res.json();
       renderDictionaryChips(data.custom || { armada: [], location_aliases: {}, luar_kota: [] });
     }
@@ -1604,7 +2636,7 @@
         const el = document.getElementById(containerId);
         el.innerHTML = '';
         if (!items.length) {
-          el.innerHTML = '<span class="text-slate-400 italic">Belum ada entri tambahan.</span>';
+          el.innerHTML = '<span class="text-slate-600 italic">Belum ada entri tambahan.</span>';
           return;
         }
         items.forEach(({ key, label }) => {
@@ -1650,7 +2682,7 @@
       }
 
       try {
-        const res = await fetch('/api/dictionary', {
+        const res = await fetch(apiUrl('/api/dictionary'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ kind, value, target }),
@@ -1676,7 +2708,7 @@
 
     async function deleteDictItem(kind, value) {
       try {
-        const res = await fetch('/api/dictionary', {
+        const res = await fetch(apiUrl('/api/dictionary'), {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ kind, value }),
@@ -1692,9 +2724,7 @@
       }
     }
 
-    // =====================================================
-    // TAB 7: BUAT INVOICE BARU & CETAK PDF
-    // =====================================================
+    // Form pembuatan invoice manual dan pratinjau cetak PDF
     const ID_MONTHS = [
       'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
       'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
@@ -1721,14 +2751,14 @@
 
     async function loadArmadaDatalist() {
       try {
-        const res = await fetch('/api/dictionary');
+        const res = await fetch(apiUrl('/api/dictionary'));
         const data = await res.json();
         const all = [...(data.custom?.armada || []), ...(data.defaults?.armada || [])];
         const unique = [...new Set(all)];
         const dl = document.getElementById('armada-datalist');
         dl.innerHTML = unique.map(a => `<option value="${a}"></option>`).join('');
       } catch (e) {
-        // abaikan jika gagal
+        // Datelist opsional, form tetap dapat diisi manual jika gagal dimuat.
       }
     }
 
@@ -1930,6 +2960,22 @@
       window.print();
     }
 
+    async function loadNextInvoiceNumberPreview() {
+      const inp = document.getElementById('ci-invoice-id');
+      if (!inp) return;
+      try {
+        const res = await fetch(apiUrl('/api/next-invoice-number'));
+        if (!res.ok) return;
+        const body = await res.json();
+        if (body?.invoice_number) {
+          inp.value = body.invoice_number;
+          updateInvoicePreview();
+        }
+      } catch (err) {
+        // Field tetap menampilkan placeholder jika pratinjau nomor gagal dimuat.
+      }
+    }
+
     async function submitManualInvoice() {
       const payload = collectManualInvoicePayload();
       const statusBox = document.getElementById('create-inv-status');
@@ -1957,9 +3003,15 @@
         const body = await res.json();
         if (!res.ok) throw new Error(body.detail || 'Gagal menyimpan invoice.');
 
+        if (body.invoice_number) {
+          const idInput = document.getElementById('ci-invoice-id');
+          if (idInput) idInput.value = body.invoice_number;
+          updateInvoicePreview();
+        }
+
         statusBox.className = 'text-xs px-4 py-2.5 rounded-lg bg-[#FFA50A]/15 border border-[#FFA50A] text-[#0C1014] flex flex-wrap items-center justify-between gap-2';
         statusBox.innerHTML = `
-          <span><strong>Berhasil!</strong> ${body.message}</span>
+          <span><strong>Berhasil!</strong> ${escHtml(body.message)}</span>
           <button onclick="switchTab('dashboard')" class="px-2.5 py-1 rounded bg-[#0C1014] text-[#FFA50A] font-semibold">Lihat Dashboard</button>
         `;
         filtersInitialized = false;
@@ -1986,13 +3038,12 @@
       syncInvoiceDateFromPicker();
       document.getElementById('ci-items-container').innerHTML = '';
       addInvoiceItemRow();
+      loadNextInvoiceNumberPreview();
     }
 
-    // =====================================================
-    // TAB 5: EXPLORATORY DATA ANALYSIS (EDA)
-    // =====================================================
+    // Exploratory Data Analysis (EDA)
     async function loadEda() {
-      const res = await fetch('/api/eda');
+      const res = await fetch(apiUrl('/api/eda'));
       const data = await res.json();
       const s = data.summary || {};
 
@@ -2038,17 +3089,14 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
       });
 
-      if (charts.edaTariff) charts.edaTariff.destroy();
-      charts.edaTariff = new Chart(document.getElementById('edaTariffChart'), {
+      if (charts.edaValueDist) charts.edaValueDist.destroy();
+      charts.edaValueDist = new Chart(document.getElementById('edaValueDistChart'), {
         type: 'bar',
         data: {
-          labels: (data.tariff_by_category || []).map(x => x.kategori_rute),
-          datasets: [
-            { label: 'Rata-rata (Juta Rp)', data: (data.tariff_by_category || []).map(x => +(x.mean / 1e6).toFixed(2)), backgroundColor: '#FFA50A' },
-            { label: 'Maksimum (Juta Rp)', data: (data.tariff_by_category || []).map(x => +(x.max / 1e6).toFixed(2)), backgroundColor: '#0C1014' },
-          ],
+          labels: (data.value_dist || []).map(x => x.label),
+          datasets: [{ label: 'Jumlah Item', data: (data.value_dist || []).map(x => x.jumlah_item), backgroundColor: '#0C1014' }],
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
       });
 
       const tbody = document.getElementById('eda-stats-body');
@@ -2069,11 +3117,19 @@
     }
 
     (async function init() {
-      await loadOverviewAndDocs();
-      await loadEvaluation();
+      applyWorkspaceLayout();
+      switchTab(WS_CFG.defaultTab || (IS_ACADEMIC ? 'understanding' : 'dashboard'));
+      if (canAccessTab('understanding')) {
+        await loadOverviewAndDocs();
+      }
+      if (IS_ACADEMIC && WS_CFG.canViewResearch) {
+        await loadEvaluation();
+      }
       await loadDashboard();
-      await loadArmadaDatalist();
-      resetManualInvoiceForm();
+      if (canAccessTab('create-invoice') || canAccessTab('normalization')) {
+        await loadArmadaDatalist();
+        resetManualInvoiceForm();
+      }
     })();
   </script>
 </body>

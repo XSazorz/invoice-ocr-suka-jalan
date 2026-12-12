@@ -566,14 +566,29 @@ def write_predictions_csv(csv_path: Path, rows: list[dict]):
 
 
 def main():
+    import dataset_registry
+
+    allow_extra = "--allow-extra" in sys.argv[1:]
     mode_name = "clahe" if USE_PREPROCESSING else "no_clahe"
     run_dir = RUN_ROOT_DIR / mode_name
     json_dir = run_dir / "pred_json"
     csv_path = run_dir / "predictions.csv"
 
-    image_files = sorted(
+    all_images = sorted(
         p for p in INPUT_DIR.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS
     )
+    if allow_extra:
+        image_files = all_images
+    else:
+        image_files = [
+            p for p in all_images if dataset_registry.is_official_research_stem(p.stem)
+        ]
+        skipped = [p.name for p in all_images if p not in image_files]
+        if skipped:
+            print(
+                f"Catatan: melewati {len(skipped)} file non-riset di {INPUT_DIR.name}/ "
+                f"(dataset resmi terkunci 31 dokumen): {', '.join(skipped)}"
+            )
 
     if not image_files:
         print(f"Tidak ada file gambar ditemukan di: {INPUT_DIR}")

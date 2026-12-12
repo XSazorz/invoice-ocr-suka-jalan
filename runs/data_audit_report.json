@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-05T07:55:26",
+  "all_checks_passed": true,
+  "checks": {
+    "gt_31_docs_96_rows": true,
+    "research_images_clean_31": true,
+    "clahe_eval_96_rows": true,
+    "no_clahe_eval_96_rows": true,
+    "kpi_reconciliation_zero_residual": true,
+    "invoice_id_excluded_from_fake_100": true,
+    "operational_workspace_isolated": true
+  },
+  "ground_truth_integrity": {
+    "path": "ground_truth/ground_truth.xlsx",
+    "read_only": true,
+    "sha256": "4c16133af5f05415a957d2cc4d999ba1af78b8f8ca22aaed076e577929f131c3",
+    "last_modified": "2026-12-03T20:20:02",
+    "total_documents": 31,
+    "total_rows": 96
+  },
+  "workspace_separation": {
+    "research_images_dir": "images/",
+    "research_images_count": 31,
+    "stray_research_images": [],
+    "research_runs": [
+      "runs/clahe/",
+      "runs/no_clahe/"
+    ],
+    "operational_images_dir": "data/operational/images/",
+    "operational_run_dir": "runs/operational/",
+    "sandbox_test_images_dir": "data/sandbox_test/images/",
+    "sandbox_test_run_dir": "runs/sandbox/",
+    "operational_seed_info": {
+      "seeded": false,
+      "operational_dir": "D:\\Python\\Practice\\DataSains\\invoice_ocr_project\\runs\\operational"
+    },
+    "operational_total_documents": 31,
+    "operational_total_items": 96
+  },
+  "official_kpi_definitions": {
+    "total_documents": 31,
+    "total_items": 96,
+    "transport_items": 93,
+    "non_transport_items": 3,
+    "kpi_total_tagihan_faktur": 239412220.0,
+    "kpi_pendapatan_jasa_transportasi": 237650000.0,
+    "subtotal_item_tertulis_mentah": 234612220.0,
+    "koreksi_salah_ketik_faktur": 5000000.0,
+    "subtotal_seluruh_item_terkoreksi": 239612220.0,
+    "potongan_tingkat_faktur": 200000.0,
+    "nilai_item_non_perjalanan": 1962220.0,
+    "total_dp_diterima": 14100000.0,
+    "total_sisa_tagihan": 51750000.0,
+    "selisih_rekonsiliasi_faktur": 0.0,
+    "definisi_resmi": {
+      "kpi_total_tagihan_faktur": "Jumlah Grand Total tercetak pada seluruh dokumen faktur (setara dengan Subtotal Seluruh Item Terkoreksi dikurangi Potongan Tingkat Faktur).",
+      "kpi_pendapatan_jasa_transportasi": "Jumlah nilai item khusus layanan perjalanan/sewa armada (is_transport=True) setelah koreksi salah ketik faktur terdokumentasi, tidak termasuk biaya reimbursement/non-perjalanan (refreshment, operasional non-unit, cancelation fee) dan sebelum potongan tingkat faktur."
+    }
+  },
+  "evaluation_audit": {
+    "active_fields_count": 10,
+    "excluded_empty_fields": [
+      "invoice_id"
+    ],
+    "sparse_fields": [
+      "potongan",
+      "dp",
+      "sisa"
+    ],
+    "row_all_match": {
+      "clahe": {
+        "matched": 93,
+        "total": 96,
+        "pct": 96.88
+      },
+      "no_clahe": {
+        "matched": 91,
+        "total": 96,
+        "pct": 94.79
+      }
+    },
+    "doc_all_match": {
+      "clahe": {
+        "matched": 29,
+        "total": 31,
+        "pct": 93.55
+      },
+      "no_clahe": {
+        "matched": 27,
+        "total": 31,
+        "pct": 87.1
+      }
+    },
+    "methodological_notes": [
+      "Atribut `invoice_id` memiliki 0/96 sampel terisi di Ground Truth sehingga diklasifikasikan `TIDAK_DIEVALUASI_GT_KOSONG` (tidak dihitung sebagai 100%).",
+      "Pada `inv_23.jpeg`, teks OCR memang memuat `No: INV - SJ2907` (terdeteksi=True), namun Ground Truth tetap dijaga 100% read-only (kosong) dan baik GT maupun prediksi konsisten kosong pada kolom `invoice_id`.",
+      "Atribut `potongan` (2/96 baris; 1/31 dok) serta `dp` & `sisa` (17/96 baris; 3/31 dok) ditandai `SAMPEL_TERBATAS (<25% TERISI)`.",
+      "Catatan historis lama pada `inv_28` di Excel GT disimpan terpisah di kolom `catatan_gt_historis`, sementara diagnosis error aktual per mode diisi otomatis di `catatan_evaluasi_aktual`."
+    ]
+  }
+}
